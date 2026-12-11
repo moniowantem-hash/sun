@@ -1,0 +1,301 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --suncell-navy: #08142b;
+  --suncell-navy-soft: #0b1936;
+  --suncell-amber: #ffb000;
+  --suncell-lime: #d4f128;
+  --suncell-coral: #ff2a55;
+  --accent-watermelon: #ff224c;
+
+  --surface-canvas: #faf7f0;
+  --surface-card: #ffffff;
+  --surface-ivory: #fffbf0;
+  --border-warm: #e6dec8;
+  --border-warm-soft: #f1e5c8;
+
+  --surface-elevated: rgba(255, 253, 247, 0.86);
+  --surface-solid: rgba(255, 255, 255, 0.96);
+  --ink-primary: #08142b;
+  --ink-muted: #4b5a73;
+  --glass-border-top: rgba(255, 255, 255, 0.95);
+  --glass-border-side: rgba(230, 222, 200, 0.95);
+}
+
+.dark {
+  --surface-canvas: #041226;
+  --surface-card: #08142b;
+  --surface-ivory: #0b1936;
+  --border-warm: rgba(255, 255, 255, 0.12);
+  --border-warm-soft: rgba(255, 255, 255, 0.08);
+
+  --surface-elevated: rgba(8, 20, 43, 0.78);
+  --surface-solid: rgba(8, 20, 43, 0.95);
+  --ink-primary: #f7f9fc;
+  --ink-muted: #b3c2d9;
+  --glass-border-top: rgba(255, 255, 255, 0.16);
+  --glass-border-side: rgba(255, 255, 255, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+}
+
+body {
+  font-family: var(--font-en), var(--font-ar-ruqah), "Aref Ruqaa", "Geeza Pro",
+    "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Site-Wide Modern Ruq'ah (خط رقعة حديث) Arabic Typography */
+html[lang="ar"] body,
+html[dir="rtl"] body,
+[lang="ar"],
+:lang(ar) {
+  font-family: var(--font-en), var(--font-ar-ruqah), "Aref Ruqaa", "Geeza Pro",
+    "Segoe UI", Tahoma, sans-serif;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] body {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+html[dir="rtl"] p,
+html[dir="rtl"] li {
+  line-height: 1.85;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] .font-display-ar {
+  font-family: var(--font-en), var(--font-ar-ruqah), "Aref Ruqaa", "Geeza Pro",
+    "Segoe UI", Tahoma, sans-serif;
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] button,
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea,
+html[dir="rtl"] .font-sans,
+svg text {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), var(--font-ar-ruqah), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* SunCell Warm Ivory Liquid-Glass Surface with Subtle Lower-Edge Amber Refraction */
+.liquid-glass {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 253, 247, 0.88) 76%,
+    rgba(255, 248, 232, 0.92) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--border-warm);
+  border-top-color: var(--glass-border-top);
+  border-bottom: 1.5px solid rgba(255, 176, 0, 0.38);
+  box-shadow:
+    0 12px 30px -14px rgba(8, 20, 43, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 10px -3px rgba(255, 176, 0, 0.16);
+}
+
+.dark .liquid-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 25, 54, 0.84) 0%,
+    rgba(8, 20, 43, 0.78) 76%,
+    rgba(10, 30, 66, 0.88) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top-color: rgba(255, 255, 255, 0.2);
+  border-bottom: 1.5px solid rgba(255, 176, 0, 0.42);
+  box-shadow:
+    0 16px 38px -14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -3px 12px -2px rgba(255, 176, 0, 0.2);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background: var(--surface-solid);
+  }
+}
+
+.liquid-capsule {
+  border-radius: 9999px;
+}
+
+/* Subtle Aurora UI Drift */
+@keyframes auroraDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes auroraDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate3d(-4%, -3%, 0) scale(1.07);
+    opacity: 0.8;
+  }
+}
+
+.aurora-blob-a {
+  animation: auroraDriftA 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.aurora-blob-b {
+  animation: auroraDriftB 26s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob-a,
+  .aurora-blob-b {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #ffb000;
+  outline-offset: 2px;
+}
+
+/* Telegram-Style Circular Reveal via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  will-change: clip-path;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-collapsing::view-transition-old(root) {
+  z-index: 9999;
+}
+
+html.theme-collapsing::view-transition-new(root) {
+  z-index: 1;
+}
+
+html.theme-no-css-transition *,
+html.theme-no-css-transition *::before,
+html.theme-no-css-transition *::after {
+  transition: none !important;
+}
+
+/* Localized Word-Level Cursor Hover Highlight for Hero & Section Headings */
+.heading-hover-word {
+  display: inline;
+  color: inherit;
+  cursor: default;
+  transition: color 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  .heading-hover-word:hover {
+    color: var(--accent-watermelon);
+  }
+}
+
+/* Single GPU-Composited Vector Lightning Bolt Cursor (Zero Bounding Box) */
+.lightning-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: transparent;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 120ms ease-out;
+}
+
+.lightning-cursor-glyph {
+  display: block;
+  width: 28px;
+  height: 28px;
+  color: var(--suncell-lime);
+  background: transparent;
+  transform-origin: 15px 2px;
+  transform: translate(-15px, -2px);
+  filter: drop-shadow(0 1px 2px rgba(8, 20, 43, 0.28));
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease-out;
+}
+
+.lightning-cursor.is-interactive .lightning-cursor-glyph {
+  transform: translate(-15px, -2px) scale(1.15) rotate(-6deg);
+  filter: drop-shadow(0 2px 4px rgba(8, 20, 43, 0.36));
+}
+
+/* AutoCAD Dark Workstation Scrollbars & Technical Glows */
+.cad-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.cad-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 19, 24, 0.5);
+}
+
+.cad-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.28);
+  border-radius: 9999px;
+}
+
+.cad-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 229, 255, 0.52);
+}
+
+
+

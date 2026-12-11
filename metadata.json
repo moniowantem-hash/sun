@@ -1,0 +1,6 @@
+{
+  "name": "SunCell — Smart Solar Energy Platform",
+  "description": "An integrated smart platform for solar energy systems management covering pre-sale visual load design, MCKP budget optimization, marketplace matching, post-sale weather monitoring, and RAG technical assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
