@@ -2,40 +2,173 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --suncell-navy: #08142b;
-  --suncell-navy-soft: #0b1936;
+  /* SunCell Brand Design Tokens */
+  --suncell-navy: #0a192f;
+  --suncell-navy-deep: #081326;
+  --suncell-navy-soft: #0d2240;
   --suncell-amber: #ffb000;
   --suncell-lime: #d4f128;
-  --suncell-coral: #ff2a55;
-  --accent-watermelon: #ff224c;
+  --suncell-watermelon: #ff224c;
+  --suncell-coral: #ff224c;
+  --accent-watermelon: var(--suncell-watermelon);
 
-  --surface-canvas: #faf7f0;
+  --suncell-cream-bg: #faf7f0;
+  --suncell-surface-light: #fffdf7;
+  --suncell-ivory: #fffbf0;
+  --suncell-border-warm: #e6dec8;
+
+  --surface-canvas: var(--suncell-cream-bg);
   --surface-card: #ffffff;
-  --surface-ivory: #fffbf0;
-  --border-warm: #e6dec8;
+  --surface-ivory: var(--suncell-ivory);
+  --border-warm: var(--suncell-border-warm);
   --border-warm-soft: #f1e5c8;
 
-  --surface-elevated: rgba(255, 253, 247, 0.86);
+  --surface-elevated: rgba(255, 253, 247, 0.88);
   --surface-solid: rgba(255, 255, 255, 0.96);
-  --ink-primary: #08142b;
+  --ink-primary: var(--suncell-navy);
   --ink-muted: #4b5a73;
   --glass-border-top: rgba(255, 255, 255, 0.95);
   --glass-border-side: rgba(230, 222, 200, 0.95);
+  --suncell-lime-neon: #c6ff1a;
+  --suncell-liquid-fill: #0a192f;
+  --suncell-liquid-ink: #071e3d;
+  --suncell-liquid-ink-hover: #c6ff1a;
+  --suncell-liquid-border-hover: #0a192f;
+
+  /* AutoCAD Solar Workspace Tokens (Light Theme Shell + Deep Navy Blueprint Canvas) */
+  --cad-shell-bg: var(--suncell-cream-bg);
+  --cad-panel-bg: rgba(255, 253, 247, 0.95);
+  --cad-panel-solid: var(--suncell-surface-light);
+  --cad-subcard-bg: var(--suncell-cream-bg);
+  --cad-subcard-hover: #f5ede0;
+  --cad-border: var(--suncell-border-warm);
+  --cad-border-strong: #d5cbb2;
+  --cad-ink: var(--suncell-navy);
+  --cad-ink-muted: #4b5a73;
+  --cad-kpi-dark-bg: var(--suncell-navy-deep);
+  --cad-kpi-dark-border: rgba(212, 241, 40, 0.24);
+  --cad-toolbar-bg: rgba(255, 253, 247, 0.95);
+  --cad-toolbar-chip-bg: var(--suncell-cream-bg);
+  --cad-toolbar-active-bg: var(--suncell-navy-deep);
+  --cad-toolbar-active-ink: var(--suncell-lime);
+  --cad-statusbar-bg: rgba(255, 253, 247, 0.96);
+  --cad-statusbar-border: var(--suncell-border-warm);
+  --cad-canvas-from: #faf7f0;
+  --cad-canvas-to: #f2eadc;
+  --cad-grid-line: #8c7b62;
+  --cad-grid-minor-opacity: 0.14;
+  --cad-grid-minor-dot-opacity: 0.28;
+  --cad-grid-major-opacity: 0.27;
+  --cad-grid-tick-opacity: 0.48;
+  --cad-ucs-label: #4b5a73;
+  --cad-axis-x: #ff224c;
+  --cad-axis-y: #0a192f;
+  --cad-wall-stroke: #0a192f;
+  --cad-wall-inner-stroke: #334e70;
+  --cad-wall-selected: #ff224c;
+  --cad-room-fill: rgba(255, 253, 247, 0.88);
+  --cad-room-fill-selected: rgba(255, 176, 0, 0.14);
+  --cad-room-title: #0a192f;
+  --cad-badge-bg: #081326;
+  --cad-badge-border: rgba(10, 25, 47, 0.3);
+  --cad-badge-text: #d4f128;
+  --cad-dim-h: #0369a1;
+  --cad-dim-v: #b45309;
+  --cad-dim-label-bg: #f6efe2;
+  --cad-feeder-stroke: #b45309;
+  --cad-door-arc: #b45309;
+  --cad-door-leaf: #0a192f;
+  --cad-corridor-fill: rgba(230, 222, 200, 0.45);
+  --cad-corridor-stroke: #0369a1;
+  --cad-corridor-text: #0a192f;
+  --cad-pvdb-bg: #081326;
+  --cad-pvdb-stroke: #ff224c;
+  --cad-symbol-bg: #fffdf7;
+  --cad-symbol-stroke: #0a192f;
+  --cad-symbol-accent: #0369a1;
+  --cad-symbol-amber: #b45309;
+  --cad-tag-bg: #081326;
+  --cad-tag-border: rgba(10, 25, 47, 0.35);
+  --cad-tag-text: #fffdf7;
+  --cad-accent-cyan: #0369a1;
+  --cad-osc-bg: #081326;
 }
 
 .dark {
-  --surface-canvas: #041226;
-  --surface-card: #08142b;
-  --surface-ivory: #0b1936;
-  --border-warm: rgba(255, 255, 255, 0.12);
-  --border-warm-soft: rgba(255, 255, 255, 0.08);
+  --surface-canvas: #050e1d;
+  --surface-card: var(--suncell-navy-deep);
+  --surface-ivory: var(--suncell-navy);
+  --border-warm: rgba(230, 222, 200, 0.14);
+  --border-warm-soft: rgba(230, 222, 200, 0.08);
 
-  --surface-elevated: rgba(8, 20, 43, 0.78);
-  --surface-solid: rgba(8, 20, 43, 0.95);
+  --surface-elevated: rgba(8, 19, 38, 0.82);
+  --surface-solid: rgba(8, 19, 38, 0.96);
   --ink-primary: #f7f9fc;
   --ink-muted: #b3c2d9;
   --glass-border-top: rgba(255, 255, 255, 0.16);
-  --glass-border-side: rgba(255, 255, 255, 0.12);
+  --glass-border-side: rgba(230, 222, 200, 0.12);
+  --suncell-liquid-fill: var(--suncell-surface-light);
+  --suncell-liquid-ink: #ffffff;
+  --suncell-liquid-ink-hover: #0a192f;
+  --suncell-liquid-border-hover: var(--suncell-surface-light);
+
+  /* AutoCAD Solar Workspace Tokens (Full Deep Slate-Navy Dark Theme) */
+  --cad-shell-bg: #050e1d;
+  --cad-panel-bg: rgba(10, 25, 47, 0.93);
+  --cad-panel-solid: var(--suncell-navy);
+  --cad-subcard-bg: var(--suncell-navy-deep);
+  --cad-subcard-hover: #102442;
+  --cad-border: rgba(230, 222, 200, 0.14);
+  --cad-border-strong: rgba(230, 222, 200, 0.24);
+  --cad-ink: #f7f9fc;
+  --cad-ink-muted: #a8bbd6;
+  --cad-kpi-dark-bg: #061020;
+  --cad-kpi-dark-border: rgba(212, 241, 40, 0.24);
+  --cad-toolbar-bg: rgba(10, 25, 47, 0.95);
+  --cad-toolbar-chip-bg: var(--suncell-navy-deep);
+  --cad-toolbar-active-bg: var(--suncell-amber);
+  --cad-toolbar-active-ink: var(--suncell-navy-deep);
+  --cad-statusbar-bg: rgba(6, 15, 30, 0.97);
+  --cad-statusbar-border: rgba(255, 176, 0, 0.2);
+  --cad-canvas-from: #06101f;
+  --cad-canvas-to: #0a192f;
+  --cad-grid-line: #38bdf8;
+  --cad-grid-minor-opacity: 0.06;
+  --cad-grid-minor-dot-opacity: 0.2;
+  --cad-grid-major-opacity: 0.14;
+  --cad-grid-tick-opacity: 0.32;
+  --cad-ucs-label: rgba(56, 189, 248, 0.72);
+  --cad-axis-x: #ff224c;
+  --cad-axis-y: #d4f128;
+  --cad-wall-stroke: #38bdf8;
+  --cad-wall-inner-stroke: rgba(56, 189, 248, 0.65);
+  --cad-wall-selected: var(--suncell-lime);
+  --cad-room-fill: rgba(11, 27, 52, 0.76);
+  --cad-room-fill-selected: rgba(56, 189, 248, 0.16);
+  --cad-room-title: #ffffff;
+  --cad-badge-bg: #081326;
+  --cad-badge-border: rgba(56, 189, 248, 0.48);
+  --cad-badge-text: #d4f128;
+  --cad-dim-h: #38bdf8;
+  --cad-dim-v: #ffb000;
+  --cad-dim-label-bg: #081326;
+  --cad-feeder-stroke: #ffb000;
+  --cad-door-arc: #ffb000;
+  --cad-door-leaf: #38bdf8;
+  --cad-corridor-fill: rgba(10, 25, 47, 0.52);
+  --cad-corridor-stroke: #38bdf8;
+  --cad-corridor-text: #38bdf8;
+  --cad-pvdb-bg: #081326;
+  --cad-pvdb-stroke: #d4f128;
+  --cad-symbol-bg: #081326;
+  --cad-symbol-stroke: #38bdf8;
+  --cad-symbol-accent: #d4f128;
+  --cad-symbol-amber: #ffb000;
+  --cad-tag-bg: #081326;
+  --cad-tag-border: #1e3a5f;
+  --cad-tag-text: #f7f9fc;
+  --cad-accent-cyan: #38bdf8;
+  --cad-osc-bg: #06101f;
 }
 
 html {
@@ -97,50 +230,64 @@ svg text {
   letter-spacing: 0;
 }
 
+.font-editorial-serif {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+html[dir="rtl"] .font-editorial-serif {
+  font-family: var(--font-en), var(--font-ar-ruqah), "Aref Ruqaa", "Geeza Pro",
+    "Segoe UI", Tahoma, sans-serif;
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+
 .font-mono-num {
   font-family: var(--font-mono), var(--font-ar-ruqah), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 /* SunCell Warm Ivory Liquid-Glass Surface with Subtle Lower-Edge Amber Refraction */
-.liquid-glass {
-  position: relative;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(255, 253, 247, 0.88) 76%,
-    rgba(255, 248, 232, 0.92) 100%
-  );
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid var(--border-warm);
-  border-top-color: var(--glass-border-top);
-  border-bottom: 1.5px solid rgba(255, 176, 0, 0.38);
-  box-shadow:
-    0 12px 30px -14px rgba(8, 20, 43, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -3px 10px -3px rgba(255, 176, 0, 0.16);
-}
-
-.dark .liquid-glass {
-  background: linear-gradient(
-    180deg,
-    rgba(11, 25, 54, 0.84) 0%,
-    rgba(8, 20, 43, 0.78) 76%,
-    rgba(10, 30, 66, 0.88) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-top-color: rgba(255, 255, 255, 0.2);
-  border-bottom: 1.5px solid rgba(255, 176, 0, 0.42);
-  box-shadow:
-    0 16px 38px -14px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -3px 12px -2px rgba(255, 176, 0, 0.2);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+@layer components {
   .liquid-glass {
-    background: var(--surface-solid);
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 253, 247, 0.88) 76%,
+      rgba(255, 248, 232, 0.92) 100%
+    );
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--border-warm);
+    border-top-color: var(--glass-border-top);
+    border-bottom: 1.5px solid rgba(255, 176, 0, 0.38);
+    box-shadow:
+      0 12px 30px -14px rgba(8, 20, 43, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -3px 10px -3px rgba(255, 176, 0, 0.16);
+  }
+
+  .dark .liquid-glass {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 25, 54, 0.84) 0%,
+      rgba(8, 20, 43, 0.78) 76%,
+      rgba(10, 30, 66, 0.88) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-top-color: rgba(255, 255, 255, 0.2);
+    border-bottom: 1.5px solid rgba(255, 176, 0, 0.42);
+    box-shadow:
+      0 16px 38px -14px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -3px 12px -2px rgba(255, 176, 0, 0.2);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .liquid-glass {
+      background: var(--surface-solid);
+    }
   }
 }
 
@@ -247,7 +394,7 @@ html.theme-no-css-transition *::after {
   }
 }
 
-/* Single GPU-Composited Vector Lightning Bolt Cursor (Zero Bounding Box) */
+/* Single GPU-Composited Vector Lightning Pointer (Zero Bounding Box) */
 .lightning-cursor {
   position: fixed;
   top: 0;
@@ -255,6 +402,7 @@ html.theme-no-css-transition *::after {
   z-index: 10000;
   pointer-events: none;
   background: transparent;
+  border: 0;
   opacity: 0;
   will-change: transform, opacity;
   transition: opacity 120ms ease-out;
@@ -262,20 +410,31 @@ html.theme-no-css-transition *::after {
 
 .lightning-cursor-glyph {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   color: var(--suncell-lime);
   background: transparent;
-  transform-origin: 15px 2px;
-  transform: translate(-15px, -2px);
-  filter: drop-shadow(0 1px 2px rgba(8, 20, 43, 0.28));
+  transform-origin: 1.8px 1.8px;
+  transform: translate(-1.8px, -1.8px);
+  filter: drop-shadow(0 1px 2px rgba(8, 19, 38, 0.3));
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 160ms ease-out;
 }
 
 .lightning-cursor.is-interactive .lightning-cursor-glyph {
-  transform: translate(-15px, -2px) scale(1.15) rotate(-6deg);
-  filter: drop-shadow(0 2px 4px rgba(8, 20, 43, 0.36));
+  transform: translate(-1.8px, -1.8px) scale(1.14) rotate(-4deg);
+  filter: drop-shadow(0 2px 5px rgba(8, 19, 38, 0.38));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightning-cursor,
+  .lightning-cursor-glyph {
+    transition: none !important;
+  }
+
+  .lightning-cursor.is-interactive .lightning-cursor-glyph {
+    transform: translate(-1.8px, -1.8px);
+  }
 }
 
 /* AutoCAD Dark Workstation Scrollbars & Technical Glows */
@@ -285,16 +444,1828 @@ html.theme-no-css-transition *::after {
 }
 
 .cad-scrollbar::-webkit-scrollbar-track {
-  background: rgba(15, 19, 24, 0.5);
+  background: rgba(8, 19, 38, 0.12);
 }
 
 .cad-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(0, 229, 255, 0.28);
+  background: rgba(10, 25, 47, 0.25);
   border-radius: 9999px;
 }
 
+.dark .cad-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.32);
+}
+
 .cad-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 229, 255, 0.52);
+  background: var(--suncell-amber);
+}
+
+/* 2.5D Floor-Plan Appliance Hover Highlight */
+.cad-appliance-art {
+  transform-box: fill-box;
+  transform-origin: center center;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cad-appliance-node:hover .cad-appliance-art {
+    transform: translate3d(0, -1px, 0) scale(1.06);
+    filter: brightness(1.06) drop-shadow(0 4px 8px rgba(8, 19, 38, 0.24));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cad-appliance-art,
+  .cad-appliance-node:hover .cad-appliance-art {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Product Card Pre-Click Hover Micro-Interaction, Favorited Red Ambient Glow & FLIP Modal Reveal */
+.product-card-interactive {
+  contain: layout style;
+  will-change: transform, box-shadow;
+  transition:
+    transform 340ms cubic-bezier(0.25, 1, 0.35, 1),
+    box-shadow 380ms cubic-bezier(0.25, 1, 0.5, 1),
+    border-color 320ms cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 180ms ease-out;
+}
+
+.product-card-interactive[data-flip-hidden="true"] {
+  opacity: 0.16;
+}
+
+/* Soft ±10% breathing oscillation around the resting red perimeter glow */
+@keyframes suncellFavAmbientPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 6px 1px rgba(255, 34, 76, 0.5),
+      0 0 20px 4px rgba(255, 34, 76, 0.22),
+      0 12px 30px -14px rgba(8, 20, 43, 0.08);
+  }
+  25% {
+    box-shadow:
+      0 0 6px 1px rgba(255, 34, 76, 0.55),
+      0 0 20px 4px rgba(255, 34, 76, 0.242),
+      0 12px 30px -14px rgba(8, 20, 43, 0.08);
+  }
+  75% {
+    box-shadow:
+      0 0 6px 1px rgba(255, 34, 76, 0.45),
+      0 0 20px 4px rgba(255, 34, 76, 0.198),
+      0 12px 30px -14px rgba(8, 20, 43, 0.08);
+  }
+}
+
+@keyframes suncellFavAmbientPulseDark {
+  0%,
+  100% {
+    box-shadow:
+      0 0 6px 1px rgba(255, 34, 76, 0.5),
+      0 0 20px 4px rgba(255, 34, 76, 0.22),
+      0 16px 38px -14px rgba(0, 0, 0, 0.55);
+  }
+  25% {
+    box-shadow:
+      0 0 6px 1px rgba(255, 34, 76, 0.55),
+      0 0 20px 4px rgba(255, 34, 76, 0.242),
+      0 16px 38px -14px rgba(0, 0, 0, 0.55);
+  }
+  75% {
+    box-shadow:
+      0 0 6px 1px rgba(255, 34, 76, 0.45),
+      0 0 20px 4px rgba(255, 34, 76, 0.198),
+      0 16px 38px -14px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.product-card-interactive[data-favorited="true"] {
+  border-color: rgba(255, 34, 76, 0.4);
+  box-shadow:
+    0 0 6px 1px rgba(255, 34, 76, 0.5),
+    0 0 20px 4px rgba(255, 34, 76, 0.22),
+    0 12px 30px -14px rgba(8, 20, 43, 0.08);
+  /* Wait 380ms for activation curve to settle before beginning ±10% breathing */
+  animation: suncellFavAmbientPulse 3.6s ease-in-out 380ms infinite;
+}
+
+.dark .product-card-interactive[data-favorited="true"] {
+  border-color: rgba(255, 34, 76, 0.45);
+  box-shadow:
+    0 0 6px 1px rgba(255, 34, 76, 0.5),
+    0 0 20px 4px rgba(255, 34, 76, 0.22),
+    0 16px 38px -14px rgba(0, 0, 0, 0.55);
+  animation: suncellFavAmbientPulseDark 3.6s ease-in-out 380ms infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card-interactive:hover {
+    transform: translate3d(0, -6px, 0) scale(1.015);
+    box-shadow:
+      0 22px 44px -16px rgba(10, 25, 47, 0.16),
+      0 8px 18px -10px rgba(255, 34, 76, 0.08);
+  }
+
+  .dark .product-card-interactive:hover {
+    box-shadow:
+      0 24px 48px -14px rgba(0, 0, 0, 0.68),
+      0 0 0 1px rgba(255, 176, 0, 0.22);
+  }
+
+  .product-card-interactive[data-favorited="true"]:hover {
+    box-shadow:
+      0 0 8px 1px rgba(255, 34, 76, 0.54),
+      0 0 24px 5px rgba(255, 34, 76, 0.24),
+      0 22px 44px -16px rgba(10, 25, 47, 0.16);
+  }
+
+  .dark .product-card-interactive[data-favorited="true"]:hover {
+    box-shadow:
+      0 0 8px 1px rgba(255, 34, 76, 0.54),
+      0 0 24px 5px rgba(255, 34, 76, 0.24),
+      0 24px 48px -14px rgba(0, 0, 0, 0.68);
+  }
+}
+
+/* Frameless Floating Favorite Heart & 320ms Elastic Spring Pop */
+.suncell-fav-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  line-height: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.suncell-fav-heart {
+  will-change: transform, filter;
+  transform: scale(1);
+  transition:
+    transform 220ms cubic-bezier(0.25, 1, 0.5, 1),
+    filter 220ms ease-out,
+    color 200ms ease-out,
+    fill 200ms ease-out;
+}
+
+.suncell-fav-btn--card .suncell-fav-heart {
+  filter: drop-shadow(0 1px 3px rgba(8, 19, 38, 0.72));
+}
+
+.suncell-fav-btn[data-favorited="true"] .suncell-fav-heart {
+  filter: drop-shadow(0 2px 6px rgba(255, 34, 76, 0.45));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suncell-fav-btn:hover .suncell-fav-heart:not(.suncell-fav-heart--pop) {
+    transform: scale(1.15);
+    filter: drop-shadow(0 2px 6px rgba(255, 34, 76, 0.45));
+  }
+}
+
+.suncell-fav-btn:active .suncell-fav-heart:not(.suncell-fav-heart--pop) {
+  transform: scale(0.9);
+}
+
+@keyframes suncellHeartPop {
+  0% {
+    transform: scale(0);
+  }
+  56% {
+    transform: scale(1.3);
+  }
+  78% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.suncell-fav-heart--pop {
+  animation: suncellHeartPop 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes suncellDetailCascade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes suncellBadgeScale {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes suncellImageExpand {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.modal-stagger-item {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: suncellDetailCascade 360ms cubic-bezier(0.25, 1, 0.35, 1) forwards;
+}
+
+.modal-badge-pop {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: suncellBadgeScale 360ms cubic-bezier(0.25, 1, 0.35, 1) forwards;
+}
+
+.modal-image-expand {
+  will-change: transform;
+  animation: suncellImageExpand 520ms cubic-bezier(0.25, 1, 0.35, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-interactive,
+  .product-card-interactive:hover,
+  .product-card-interactive[data-favorited="true"],
+  .dark .product-card-interactive[data-favorited="true"] {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .suncell-fav-btn,
+  .suncell-fav-btn:hover,
+  .suncell-fav-btn:active,
+  .suncell-fav-heart,
+  .suncell-fav-heart--pop {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .modal-stagger-item,
+  .modal-badge-pop,
+  .modal-image-expand {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Core Capabilities Cards — Radial Expanding Circular Navy Fill From Corner Disc */
+.about-feature-card {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  contain: layout style;
+  will-change: transform, border-color, box-shadow;
+  transition:
+    transform 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 580ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Layered Decorative Corner Circles & Expanding Navy Wave (Bottom-End: Bottom-Right LTR / Bottom-Left RTL) */
+.about-card-corner-ring,
+.about-card-corner-disc,
+.about-card-navy-wave {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform-origin: center center;
+}
+
+.about-card-corner-ring {
+  width: 11rem;
+  height: 11rem;
+  bottom: -4.25rem;
+  inset-inline-end: -3.75rem;
+  z-index: 0;
+  background-color: rgba(255, 176, 0, 0.11);
+  border: 1.5px solid rgba(255, 176, 0, 0.18);
+  opacity: 0.9;
+  will-change: transform, opacity, border-color;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+}
+
+.about-card-corner-disc {
+  width: 7.5rem;
+  height: 7.5rem;
+  bottom: -2.75rem;
+  inset-inline-end: -2.25rem;
+  z-index: 0;
+  background-color: rgba(212, 241, 40, 0.22);
+  opacity: 0.88;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1) 300ms;
+}
+
+.about-card-navy-wave {
+  width: 7.5rem;
+  height: 7.5rem;
+  bottom: -2.75rem;
+  inset-inline-end: -2.25rem;
+  z-index: 1;
+  background-color: var(--suncell-navy-deep, #081326);
+  opacity: 0;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0) scale(1);
+  /* On mouse leave: keep solid navy opaque while shrinking back to corner, then fade out at end */
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1) 440ms;
+}
+
+.dark .about-card-corner-ring {
+  background-color: rgba(255, 176, 0, 0.08);
+  border-color: rgba(212, 241, 40, 0.14);
+}
+
+.dark .about-card-corner-disc {
+  background-color: rgba(212, 241, 40, 0.12);
+}
+
+.dark .about-card-navy-wave {
+  background-color: var(--suncell-navy-soft, #0d2240);
+}
+
+/* Synchronized Typography, Divider, Icon & CTA Transitions */
+.about-card-index,
+.about-card-title,
+.about-card-desc,
+.about-card-meta,
+.about-card-divider,
+.about-card-cta,
+.about-feature-icon {
+  transition:
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+}
+
+.about-feature-card .heading-hover-word {
+  transition: color 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+}
+
+.about-feature-arrow {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Desktop Hover & Keyboard Focus States */
+@media (hover: hover) and (pointer: fine) {
+  .about-feature-card:hover,
+  .about-feature-card:has(:focus-visible) {
+    z-index: 10;
+    transform: translate3d(0, -4px, 0) scale(1.02);
+    border-color: rgba(212, 241, 40, 0.34);
+    box-shadow:
+      0 28px 58px -18px rgba(8, 19, 38, 0.45),
+      0 10px 26px -12px rgba(212, 241, 40, 0.14);
+  }
+
+  .dark .about-feature-card:hover,
+  .dark .about-feature-card:has(:focus-visible) {
+    border-color: rgba(212, 241, 40, 0.38);
+    box-shadow:
+      0 30px 62px -16px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(212, 241, 40, 0.16);
+  }
+
+  /* Expanding Circular Fill Wave — Sweeps from bottom-end corner across entire card */
+  .about-feature-card:hover .about-card-navy-wave,
+  .about-feature-card:has(:focus-visible) .about-card-navy-wave {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(var(--expand-scale, 14.5));
+    transition:
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 140ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+  }
+
+  .about-feature-card:hover .about-card-corner-ring,
+  .about-feature-card:has(:focus-visible) .about-card-corner-ring {
+    opacity: 0.4;
+    border-color: rgba(212, 241, 40, 0.3);
+    transform: translate3d(0, 0, 0) scale(var(--ring-expand-scale, 11));
+    transition:
+      transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+  }
+
+  .about-feature-card:hover .about-card-corner-disc,
+  .about-feature-card:has(:focus-visible) .about-card-corner-disc {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(var(--expand-scale, 14.5));
+    transition:
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+  }
+
+  .about-feature-card:hover .about-card-index,
+  .about-feature-card:has(:focus-visible) .about-card-index,
+  .about-feature-card:hover .about-card-title,
+  .about-feature-card:has(:focus-visible) .about-card-title,
+  .about-feature-card:hover .about-card-desc,
+  .about-feature-card:has(:focus-visible) .about-card-desc,
+  .about-feature-card:hover .about-card-divider,
+  .about-feature-card:has(:focus-visible) .about-card-divider,
+  .about-feature-card:hover .about-card-meta,
+  .about-feature-card:has(:focus-visible) .about-card-meta,
+  .about-feature-card:hover .about-feature-icon,
+  .about-feature-card:has(:focus-visible) .about-feature-icon,
+  .about-feature-card:hover .about-card-cta,
+  .about-feature-card:has(:focus-visible) .about-card-cta,
+  .about-feature-card:hover .heading-hover-word {
+    transition-delay: 90ms;
+  }
+
+  .about-feature-card:hover .about-card-index,
+  .about-feature-card:has(:focus-visible) .about-card-index {
+    color: rgba(212, 241, 40, 0.84);
+  }
+
+  .about-feature-card:hover .about-card-title,
+  .about-feature-card:has(:focus-visible) .about-card-title {
+    color: var(--suncell-lime, #d4f128);
+  }
+
+  .about-feature-card:hover .heading-hover-word:hover {
+    color: #e6ff66;
+  }
+
+  .about-feature-card:hover .about-card-desc,
+  .about-feature-card:has(:focus-visible) .about-card-desc {
+    color: rgba(250, 247, 240, 0.92);
+  }
+
+  .about-feature-card:hover .about-card-divider,
+  .about-feature-card:has(:focus-visible) .about-card-divider {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .about-feature-card:hover .about-card-meta,
+  .about-feature-card:has(:focus-visible) .about-card-meta {
+    color: rgba(250, 247, 240, 0.72);
+  }
+
+  .about-feature-card:hover .about-feature-icon,
+  .about-feature-card:has(:focus-visible) .about-feature-icon {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(212, 241, 40, 0.38);
+    color: var(--suncell-lime, #d4f128);
+    transform: translate3d(0, -2px, 0) scale(1.05);
+  }
+
+  .about-feature-card:hover .about-card-cta,
+  .about-feature-card:has(:focus-visible) .about-card-cta {
+    background-color: var(--suncell-lime, #d4f128);
+    color: var(--suncell-navy-deep, #081326);
+    box-shadow: 0 8px 20px -8px rgba(212, 241, 40, 0.45);
+  }
+
+  .about-feature-card:hover .about-card-cta:hover {
+    background-color: #e2ff4f;
+  }
+
+  .about-feature-card:hover .about-feature-arrow,
+  .about-feature-card:has(:focus-visible) .about-feature-arrow {
+    transform: translate3d(4px, 0, 0);
+  }
+
+  html[dir="rtl"] .about-feature-card:hover .about-feature-arrow,
+  html[dir="rtl"] .about-feature-card:has(:focus-visible) .about-feature-arrow {
+    transform: translate3d(-4px, 0, 0);
+  }
+}
+
+/* Tablet & Mobile Touch Tap Feedback (Transient, Never Stuck in Hovered State) */
+.about-feature-card[data-pressed="true"],
+.about-feature-card:active {
+  z-index: 10;
+  transform: translate3d(0, -2px, 0) scale(1.012);
+  border-color: rgba(212, 241, 40, 0.34);
+  box-shadow: 0 20px 42px -16px rgba(8, 19, 38, 0.42);
+}
+
+.dark .about-feature-card[data-pressed="true"],
+.dark .about-feature-card:active {
+  border-color: rgba(212, 241, 40, 0.38);
+}
+
+.about-feature-card[data-pressed="true"] .about-card-navy-wave,
+.about-feature-card:active .about-card-navy-wave {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(var(--expand-scale, 14.5));
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 120ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+}
+
+.about-feature-card[data-pressed="true"] .about-card-corner-ring,
+.about-feature-card:active .about-card-corner-ring {
+  opacity: 0.4;
+  transform: translate3d(0, 0, 0) scale(var(--ring-expand-scale, 11));
+}
+
+.about-feature-card[data-pressed="true"] .about-card-corner-disc,
+.about-feature-card:active .about-card-corner-disc {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(var(--expand-scale, 14.5));
+}
+
+.about-feature-card[data-pressed="true"] .about-card-index,
+.about-feature-card:active .about-card-index {
+  color: rgba(212, 241, 40, 0.84);
+}
+
+.about-feature-card[data-pressed="true"] .about-card-title,
+.about-feature-card:active .about-card-title {
+  color: var(--suncell-lime, #d4f128);
+}
+
+.about-feature-card[data-pressed="true"] .about-card-desc,
+.about-feature-card:active .about-card-desc {
+  color: rgba(250, 247, 240, 0.92);
+}
+
+.about-feature-card[data-pressed="true"] .about-card-divider,
+.about-feature-card:active .about-card-divider {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.about-feature-card[data-pressed="true"] .about-card-meta,
+.about-feature-card:active .about-card-meta {
+  color: rgba(250, 247, 240, 0.72);
+}
+
+.about-feature-card[data-pressed="true"] .about-feature-icon,
+.about-feature-card:active .about-feature-icon {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 241, 40, 0.38);
+  color: var(--suncell-lime, #d4f128);
+}
+
+.about-feature-card[data-pressed="true"] .about-card-cta,
+.about-feature-card:active .about-card-cta {
+  background-color: var(--suncell-lime, #d4f128);
+  color: var(--suncell-navy-deep, #081326);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-feature-card,
+  .about-card-corner-ring,
+  .about-card-corner-disc,
+  .about-card-navy-wave,
+  .about-card-index,
+  .about-card-title,
+  .about-card-desc,
+  .about-card-meta,
+  .about-card-divider,
+  .about-card-cta,
+  .about-feature-icon,
+  .about-feature-arrow,
+  .about-feature-card .heading-hover-word {
+    transition-duration: 140ms !important;
+    transition-delay: 0ms !important;
+    transform: none !important;
+  }
+
+  .about-card-navy-wave {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  .about-feature-card:hover,
+  .about-feature-card:has(:focus-visible),
+  .about-feature-card[data-pressed="true"],
+  .about-feature-card:active,
+  .about-feature-card:hover .about-card-corner-ring,
+  .about-feature-card:hover .about-card-corner-disc,
+  .about-feature-card:hover .about-card-navy-wave,
+  .about-feature-card:hover .about-feature-icon,
+  .about-feature-card:hover .about-feature-arrow {
+    transform: none !important;
+  }
+}
+
+/* Sculpted Watermelon-Pink Hexagonal Back-to-Top Floating Button (Zero Dark Tile Backing) */
+.suncell-back-to-top {
+  background: transparent !important;
+  box-shadow: none !important;
+  will-change: transform, opacity, filter;
+  filter: drop-shadow(0 10px 20px rgba(255, 34, 76, 0.28))
+    drop-shadow(0 4px 10px rgba(10, 25, 47, 0.14));
+  transition:
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease-out;
+}
+
+.dark .suncell-back-to-top {
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: brightness(0.84) saturate(0.95)
+    drop-shadow(0 10px 24px rgba(255, 34, 76, 0.26));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suncell-back-to-top[data-visible="true"]:hover {
+    transform: translate3d(0, -4px, 0) scale(1.06);
+    filter: brightness(1.04)
+      drop-shadow(0 14px 26px rgba(255, 34, 76, 0.38))
+      drop-shadow(0 6px 12px rgba(10, 25, 47, 0.16));
+  }
+
+  .dark .suncell-back-to-top[data-visible="true"]:hover {
+    transform: translate3d(0, -4px, 0) scale(1.06);
+    filter: brightness(0.9) saturate(0.96)
+      drop-shadow(0 14px 28px rgba(255, 34, 76, 0.34));
+  }
+}
+
+.suncell-back-to-top[data-visible="true"]:active {
+  transform: translate3d(0, 0, 0) scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-back-to-top,
+  .suncell-back-to-top[data-visible="true"]:hover,
+  .suncell-back-to-top[data-visible="true"]:active {
+    transition: opacity 150ms ease !important;
+    transform: none !important;
+  }
+}
+
+/* Header Search Bar — Medium-Intensity Multi-Color SunCell Typing Glow */
+@property --suncell-search-angle {
+  syntax: "<angle>";
+  initial-value: 120deg;
+  inherits: true;
+}
+
+@keyframes suncellSearchAngleDrift {
+  0% {
+    --suncell-search-angle: 120deg;
+  }
+  100% {
+    --suncell-search-angle: 480deg;
+  }
+}
+
+.suncell-search-glow-halo,
+.suncell-search-glow-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.suncell-search-glow-halo {
+  inset: -3px;
+  z-index: 0;
+  background: conic-gradient(
+    from var(--suncell-search-angle, 120deg) at 50% 50%,
+    rgba(10, 25, 47, 0.72) 0deg,
+    rgba(244, 232, 206, 0.85) 85deg,
+    rgba(255, 34, 76, 0.78) 185deg,
+    rgba(198, 255, 26, 0.72) 275deg,
+    rgba(10, 25, 47, 0.72) 360deg
+  );
+  filter: blur(8px);
+  transform: scale(0.985);
+}
+
+.dark .suncell-search-glow-halo {
+  background: conic-gradient(
+    from var(--suncell-search-angle, 120deg) at 50% 50%,
+    rgba(18, 46, 88, 0.82) 0deg,
+    rgba(244, 232, 206, 0.68) 85deg,
+    rgba(255, 34, 76, 0.74) 185deg,
+    rgba(198, 255, 26, 0.66) 275deg,
+    rgba(18, 46, 88, 0.82) 360deg
+  );
+  filter: blur(9px);
+}
+
+.suncell-search-glow-ring {
+  inset: -1.5px;
+  z-index: 1;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--suncell-search-angle, 120deg) at 50% 50%,
+    rgba(10, 25, 47, 0.78) 0deg,
+    rgba(235, 220, 188, 0.92) 90deg,
+    rgba(255, 34, 76, 0.86) 185deg,
+    rgba(198, 255, 26, 0.82) 275deg,
+    rgba(10, 25, 47, 0.78) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.dark .suncell-search-glow-ring {
+  background: conic-gradient(
+    from var(--suncell-search-angle, 120deg) at 50% 50%,
+    rgba(30, 66, 118, 0.86) 0deg,
+    rgba(244, 232, 206, 0.72) 90deg,
+    rgba(255, 34, 76, 0.82) 185deg,
+    rgba(198, 255, 26, 0.74) 275deg,
+    rgba(30, 66, 118, 0.86) 360deg
+  );
+}
+
+/* Gentle focus-ready glow (restrained) */
+.suncell-search-shell[data-glow="focused"] .suncell-search-glow-halo {
+  opacity: 0.28;
+  transform: scale(1);
+}
+
+.suncell-search-shell[data-glow="focused"] .suncell-search-glow-ring {
+  opacity: 0.44;
+}
+
+.dark .suncell-search-shell[data-glow="focused"] .suncell-search-glow-halo {
+  opacity: 0.34;
+}
+
+.dark .suncell-search-shell[data-glow="focused"] .suncell-search-glow-ring {
+  opacity: 0.48;
+}
+
+/* Active typing state: balanced medium-intensity ambient drift */
+.suncell-search-shell[data-glow="typing"] .suncell-search-glow-halo {
+  opacity: 0.5;
+  transform: scale(1);
+  animation: suncellSearchAngleDrift 8.5s linear infinite;
+}
+
+.suncell-search-shell[data-glow="typing"] .suncell-search-glow-ring {
+  opacity: 0.72;
+  animation: suncellSearchAngleDrift 8.5s linear infinite;
+}
+
+.dark .suncell-search-shell[data-glow="typing"] .suncell-search-glow-halo {
+  opacity: 0.54;
+}
+
+.dark .suncell-search-shell[data-glow="typing"] .suncell-search-glow-ring {
+  opacity: 0.74;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-search-glow-halo,
+  .suncell-search-glow-ring {
+    animation: none !important;
+    transition: opacity 160ms ease !important;
+    transform: none !important;
+  }
+}
+
+/* Cart Arrival Micro-Animation — Luxury Bounce & Watermelon/Lime Pulse Ring */
+@keyframes suncellCartArriveRing {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.52);
+  }
+}
+
+.suncell-cart-arrival-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 2px solid #ff224c;
+  box-shadow: 0 0 14px rgba(198, 255, 26, 0.55);
+  animation: suncellCartArriveRing 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-cart-arrival-ring {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+
+/* "Optimize by Budget" Button — Organic Liquid Fill Hover & Reverse Animation */
+@keyframes suncellLiquidStreamForward {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes suncellLiquidStreamReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.suncell-budget-liquid-btn {
+  position: relative;
+  isolation: isolate;
+  color: var(--suncell-liquid-ink);
+  transition:
+    color 820ms cubic-bezier(0.42, 0.04, 0.24, 1) 360ms,
+    background-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 400ms,
+    border-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+    border-top-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+    border-bottom-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+    box-shadow 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms;
+}
+
+.suncell-budget-liquid-btn--compact {
+  --suncell-liquid-riser-pad: 18px;
+  --suncell-liquid-rise-y: -15px;
+}
+
+.suncell-budget-liquid-label {
+  color: inherit;
+  transition: inherit;
+}
+
+.suncell-budget-liquid-clip {
+  position: absolute;
+  inset: -0.5px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  transform: translateZ(0);
+}
+
+.suncell-budget-liquid-riser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + var(--suncell-liquid-riser-pad, 30px));
+  color: var(--suncell-liquid-fill);
+  will-change: transform;
+  transform: translate3d(0, calc(100% + 2px), 0);
+  transition: transform 1550ms cubic-bezier(0.42, 0.04, 0.24, 1);
+}
+
+.suncell-budget-liquid-riser--back {
+  opacity: 0.38;
+  transition-duration: 1700ms;
+}
+
+.suncell-budget-liquid-riser--front {
+  opacity: 1;
+}
+
+.suncell-budget-liquid-stream {
+  display: flex;
+  flex-direction: column;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.suncell-budget-liquid-stream--front {
+  animation: suncellLiquidStreamForward 3.2s linear infinite;
+}
+
+.suncell-budget-liquid-stream--back {
+  animation: suncellLiquidStreamReverse 4.4s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suncell-budget-liquid-btn:hover {
+    color: var(--suncell-liquid-ink-hover);
+    background-color: var(--suncell-liquid-fill);
+    border-color: var(--suncell-liquid-border-hover);
+    border-top-color: var(--suncell-liquid-border-hover);
+    border-bottom-color: var(--suncell-liquid-border-hover);
+    box-shadow:
+      0 16px 34px -12px rgba(10, 25, 47, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -1px 0 rgba(198, 255, 26, 0.16);
+  }
+
+  .suncell-budget-liquid-btn--compact:hover {
+    box-shadow:
+      0 10px 22px -8px rgba(10, 25, 47, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -1px 0 rgba(198, 255, 26, 0.16);
+  }
+
+  .dark .suncell-budget-liquid-btn:hover {
+    box-shadow:
+      0 16px 34px -12px rgba(255, 253, 247, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(10, 25, 47, 0.12);
+  }
+
+  .dark .suncell-budget-liquid-btn--compact:hover {
+    box-shadow:
+      0 10px 22px -8px rgba(255, 253, 247, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(10, 25, 47, 0.12);
+  }
+
+  .suncell-budget-liquid-btn:hover .suncell-budget-liquid-riser--front,
+  .suncell-budget-liquid-btn:hover .suncell-budget-liquid-riser--back {
+    transform: translate3d(0, var(--suncell-liquid-rise-y, -27px), 0);
+  }
+}
+
+.suncell-budget-liquid-btn:focus-visible,
+.suncell-budget-liquid-btn:active {
+  color: var(--suncell-liquid-ink-hover);
+  background-color: var(--suncell-liquid-fill);
+  border-color: var(--suncell-liquid-border-hover);
+  border-top-color: var(--suncell-liquid-border-hover);
+  border-bottom-color: var(--suncell-liquid-border-hover);
+  box-shadow:
+    0 16px 34px -12px rgba(10, 25, 47, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(198, 255, 26, 0.16);
+}
+
+.dark .suncell-budget-liquid-btn:focus-visible,
+.dark .suncell-budget-liquid-btn:active {
+  box-shadow:
+    0 16px 34px -12px rgba(255, 253, 247, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(10, 25, 47, 0.12);
+}
+
+.suncell-budget-liquid-btn:focus-visible .suncell-budget-liquid-riser--front,
+.suncell-budget-liquid-btn:focus-visible .suncell-budget-liquid-riser--back,
+.suncell-budget-liquid-btn:active .suncell-budget-liquid-riser--front,
+.suncell-budget-liquid-btn:active .suncell-budget-liquid-riser--back {
+  transform: translate3d(0, var(--suncell-liquid-rise-y, -27px), 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-budget-liquid-stream--front,
+  .suncell-budget-liquid-stream--back {
+    animation: none !important;
+  }
+
+  .suncell-budget-liquid-riser {
+    transform: translate3d(0, 0, 0);
+    opacity: 0 !important;
+    transition: opacity 180ms ease !important;
+  }
+
+  .suncell-budget-liquid-btn:hover .suncell-budget-liquid-riser--front,
+  .suncell-budget-liquid-btn:focus-visible .suncell-budget-liquid-riser--front,
+  .suncell-budget-liquid-btn:active .suncell-budget-liquid-riser--front {
+    opacity: 1 !important;
+  }
+
+  .suncell-budget-liquid-btn,
+  .suncell-budget-liquid-btn:hover,
+  .suncell-budget-liquid-btn:focus-visible,
+  .suncell-budget-liquid-btn:active {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      border-top-color 180ms ease,
+      border-bottom-color 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+}
+
+/* ==========================================================================
+   Load Studio Master Home Power Dial & Coordinated Simulation Choreography
+   ========================================================================== */
+.suncell-power-dial-housing {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.suncell-power-dial-track {
+  stroke: rgba(8, 19, 38, 0.14);
+}
+
+.dark .suncell-power-dial-track {
+  stroke: rgba(255, 255, 255, 0.15);
+}
+
+.suncell-power-dial-state-ring {
+  stroke-dasharray: 100;
+  transition:
+    stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-opacity 420ms ease;
+}
+
+.suncell-power-dial-state-ring--on {
+  stroke: #c6ff1a;
+  stroke-dashoffset: 0;
+  stroke-opacity: 0.78;
+}
+
+.suncell-power-dial-state-ring--off {
+  stroke: #64748b;
+  stroke-dashoffset: 100;
+  stroke-opacity: 0.25;
+}
+
+.suncell-power-dial-hover-fill {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0.85;
+  transition:
+    stroke-dashoffset 920ms cubic-bezier(0.38, 0.05, 0.22, 1),
+    opacity 280ms ease;
+}
+
+.suncell-power-dial-hover-trail {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0.32;
+  transition:
+    stroke-dashoffset 1120ms cubic-bezier(0.38, 0.05, 0.22, 1),
+    opacity 320ms ease;
+}
+
+.suncell-power-dial-core-wash {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(212, 241, 40, 0.34) 0%,
+    rgba(255, 176, 0, 0.16) 65%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scale(0.62);
+  transition:
+    opacity 540ms ease,
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suncell-power-dial-housing:hover .suncell-power-dial-hover-fill {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .suncell-power-dial-housing:hover .suncell-power-dial-hover-trail {
+    stroke-dashoffset: 0;
+    opacity: 0.5;
+  }
+
+  .suncell-power-dial-housing:hover .suncell-power-dial-core-wash {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .suncell-power-dial-housing:hover .suncell-power-dial-icon {
+    transform: scale(1.09);
+    filter: drop-shadow(0 0 4px rgba(212, 241, 40, 0.55));
+  }
+}
+
+.suncell-power-dial-housing:focus-visible .suncell-power-dial-hover-fill {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.suncell-power-dial-housing:focus-visible .suncell-power-dial-hover-trail {
+  stroke-dashoffset: 0;
+  opacity: 0.5;
+}
+
+.suncell-power-dial-housing:active .suncell-power-dial-core {
+  transform: scale(0.93);
+}
+
+@keyframes cadFeederPulse {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cad-feeder-line {
+  transition:
+    stroke 500ms ease,
+    stroke-opacity 500ms ease;
+}
+
+.cad-feeder-line--on {
+  transition-delay: 140ms;
+  animation: cadFeederPulse 1.45s linear infinite;
+}
+
+.cad-feeder-line--off {
+  transition-delay: 140ms;
+  animation: none;
+}
+
+.cad-appliance-power {
+  transition:
+    filter 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--app-power-delay, 0ms);
+}
+
+.cad-appliance-power--on {
+  filter: grayscale(0) brightness(1) contrast(1);
+  opacity: 1;
+}
+
+.cad-appliance-power--off {
+  filter: grayscale(0.84) brightness(0.68) contrast(0.92);
+  opacity: 0.86;
+}
+
+.cad-led-halo {
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cad-osc-wave {
+  transform-box: view-box;
+  transform-origin: 50% 130px;
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+    opacity 460ms ease 140ms;
+}
+
+.cad-osc-wave--off {
+  transform: scaleY(0.02);
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-power-dial-state-ring,
+  .suncell-power-dial-hover-fill,
+  .suncell-power-dial-hover-trail,
+  .suncell-power-dial-core-wash,
+  .cad-feeder-line,
+  .cad-appliance-power,
+  .cad-led-halo,
+  .cad-osc-wave {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Global Quantity Pill — Directional Nudge, Glyph Spin & 3D Slide-Flip
+   ========================================================================== */
+.sc-qty-pill {
+  will-change: transform;
+}
+
+.sc-qty-viewport {
+  perspective: 240px;
+  transform-style: preserve-3d;
+}
+
+.sc-qty-digit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.sc-qty-digit--out {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+@keyframes scQtyNudgeRightA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  36% {
+    transform: translate3d(3px, 0, 0) scale(0.985);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes scQtyNudgeRightB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  36% {
+    transform: translate3d(3px, 0, 0) scale(0.985);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes scQtyNudgeLeftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  36% {
+    transform: translate3d(-3px, 0, 0) scale(0.985);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes scQtyNudgeLeftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  36% {
+    transform: translate3d(-3px, 0, 0) scale(0.985);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sc-qty-nudge-right-a {
+  animation: scQtyNudgeRightA 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sc-qty-nudge-right-b {
+  animation: scQtyNudgeRightB 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sc-qty-nudge-left-a {
+  animation: scQtyNudgeLeftA 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sc-qty-nudge-left-b {
+  animation: scQtyNudgeLeftB 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes scQtySpinCwA {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  42% {
+    transform: rotate(90deg) scale(0.9);
+  }
+  100% {
+    transform: rotate(180deg) scale(1);
+  }
+}
+
+@keyframes scQtySpinCwB {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  42% {
+    transform: rotate(90deg) scale(0.9);
+  }
+  100% {
+    transform: rotate(180deg) scale(1);
+  }
+}
+
+@keyframes scQtySpinCcwA {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  42% {
+    transform: rotate(-90deg) scale(0.9);
+  }
+  100% {
+    transform: rotate(-180deg) scale(1);
+  }
+}
+
+@keyframes scQtySpinCcwB {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  42% {
+    transform: rotate(-90deg) scale(0.9);
+  }
+  100% {
+    transform: rotate(-180deg) scale(1);
+  }
+}
+
+.sc-qty-spin-cw-a {
+  animation: scQtySpinCwA 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sc-qty-spin-cw-b {
+  animation: scQtySpinCwB 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sc-qty-spin-ccw-a {
+  animation: scQtySpinCcwA 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sc-qty-spin-ccw-b {
+  animation: scQtySpinCcwB 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes scQtyOutInc {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(-110%, 0, -8px) rotateX(82deg);
+    opacity: 0;
+  }
+}
+
+@keyframes scQtyInInc {
+  0% {
+    transform: translate3d(110%, 0, -8px) rotateX(-82deg);
+    opacity: 0;
+  }
+  52% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes scQtyOutDec {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(110%, 0, -8px) rotateX(-82deg);
+    opacity: 0;
+  }
+}
+
+@keyframes scQtyInDec {
+  0% {
+    transform: translate3d(-110%, 0, -8px) rotateX(82deg);
+    opacity: 0;
+  }
+  52% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+.sc-qty-out-inc {
+  animation: scQtyOutInc 330ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sc-qty-in-inc {
+  animation: scQtyInInc 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sc-qty-out-dec {
+  animation: scQtyOutDec 330ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sc-qty-in-dec {
+  animation: scQtyInDec 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-qty-pill,
+  .sc-qty-btn,
+  .sc-qty-nudge-right-a,
+  .sc-qty-nudge-right-b,
+  .sc-qty-nudge-left-a,
+  .sc-qty-nudge-left-b,
+  .sc-qty-spin-cw-a,
+  .sc-qty-spin-cw-b,
+  .sc-qty-spin-ccw-a,
+  .sc-qty-spin-ccw-b,
+  .sc-qty-out-inc,
+  .sc-qty-in-inc,
+  .sc-qty-out-dec,
+  .sc-qty-in-dec {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .sc-qty-digit--out {
+    display: none !important;
+  }
+}
+/* ==========================================================================
+   Site-Wide SunCell Red (#FF224C) Close & Dismissal Controls
+   ========================================================================== */
+@layer components {
+  .suncell-close-btn {
+    color: var(--suncell-watermelon, #ff224c);
+    transition:
+      color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms ease;
+  }
+
+  .suncell-close-btn > svg,
+  .suncell-close-icon {
+    color: var(--suncell-watermelon, #ff224c);
+    stroke: currentColor;
+  }
+
+  .suncell-close-btn > svg {
+    stroke-width: 2.25;
+  }
+
+  .suncell-close-btn:hover {
+    color: #d9163c;
+    background-color: rgba(255, 34, 76, 0.12);
+  }
+
+  .dark .suncell-close-btn:hover {
+    color: #ff4d6d;
+    background-color: rgba(255, 34, 76, 0.18);
+  }
+
+  .suncell-close-btn:active {
+    transform: scale(0.94);
+  }
+
+  .suncell-close-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 34, 76, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-close-btn,
+  .suncell-close-btn:active {
+    transition: color 120ms ease, background-color 120ms ease !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Verified Solar Technicians Showcase & Directory Hover Interactions
+   ========================================================================== */
+.tech-showcase-card {
+  transition:
+    translate 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tech-hover-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+
+.tech-hover-reveal-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tech-showcase-card:hover,
+  .tech-showcase-card:focus-within {
+    translate: 0 -4px;
+    border-color: rgba(255, 176, 0, 0.65);
+    box-shadow:
+      0 22px 46px -18px rgba(7, 22, 46, 0.22),
+      0 0 0 1px rgba(212, 241, 40, 0.45),
+      0 0 24px -8px rgba(255, 176, 0, 0.32);
+  }
+
+  .dark .tech-showcase-card:hover,
+  .dark .tech-showcase-card:focus-within {
+    border-color: rgba(215, 255, 0, 0.55);
+    box-shadow:
+      0 24px 52px -18px rgba(0, 0, 0, 0.78),
+      0 0 0 1px rgba(215, 255, 0, 0.35),
+      0 0 28px -8px rgba(215, 255, 0, 0.22);
+  }
+
+  .tech-showcase-card:hover .tech-showcase-portrait,
+  .tech-showcase-card:focus-within .tech-showcase-portrait {
+    transform: scale(1.06);
+  }
+
+  .tech-showcase-card:hover .tech-hover-reveal,
+  .tech-showcase-card:focus-within .tech-hover-reveal {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .tech-showcase-card:hover .tech-cta-primary,
+  .tech-showcase-card:focus-within .tech-cta-primary {
+    box-shadow: 0 10px 22px -8px rgba(7, 22, 46, 0.4);
+  }
+
+  .dark .tech-showcase-card:hover .tech-cta-primary,
+  .dark .tech-showcase-card:focus-within .tech-cta-primary {
+    box-shadow: 0 10px 24px -8px rgba(215, 255, 0, 0.38);
+  }
+
+  .tech-showcase-card:hover .tech-cta-secondary,
+  .tech-showcase-card:focus-within .tech-cta-secondary {
+    border-color: rgba(7, 22, 46, 0.45);
+  }
+
+  .dark .tech-showcase-card:hover .tech-cta-secondary,
+  .dark .tech-showcase-card:focus-within .tech-cta-secondary {
+    border-color: rgba(215, 255, 0, 0.45);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .tech-hover-reveal {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-showcase-card,
+  .tech-showcase-portrait,
+  .tech-hover-reveal,
+  .tech-cta-primary,
+  .tech-cta-secondary {
+    transition: none !important;
+  }
+
+  .tech-showcase-card:hover,
+  .tech-showcase-card:focus-within {
+    translate: none !important;
+  }
+
+  .tech-showcase-card:hover .tech-showcase-portrait,
+  .tech-showcase-card:focus-within .tech-showcase-portrait {
+    transform: none !important;
+  }
+
+  .tech-hover-reveal {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Marketplace "Technicians Portal" Capsule — Navy Liquid Wave Fill + Lime Ink
+   ========================================================================== */
+.suncell-portal-liquid-btn {
+  --suncell-liquid-fill: #0a192f;
+  --suncell-liquid-ink: #071e3d;
+  --suncell-liquid-ink-hover: #c6ff1a;
+  --suncell-liquid-border-hover: #0a192f;
+  transition:
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms,
+    background-color 640ms cubic-bezier(0.42, 0.04, 0.24, 1) 200ms,
+    border-color 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+    border-top-color 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+    border-bottom-color 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+    box-shadow 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+}
+
+.dark .suncell-portal-liquid-btn {
+  --suncell-liquid-fill: #0a192f;
+  --suncell-liquid-ink: #ffffff;
+  --suncell-liquid-ink-hover: #d7ff00;
+  --suncell-liquid-border-hover: rgba(215, 255, 0, 0.55);
+}
+
+.suncell-portal-liquid-btn .suncell-budget-liquid-riser {
+  transition-duration: 780ms;
+}
+
+.suncell-portal-liquid-btn .suncell-budget-liquid-riser--back {
+  transition-duration: 880ms;
+}
+
+.suncell-portal-liquid-btn .suncell-portal-liquid-icon {
+  transition: color 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suncell-portal-liquid-btn:hover .suncell-portal-liquid-icon {
+    color: var(--suncell-liquid-ink-hover);
+  }
+
+  .dark .suncell-portal-liquid-btn:hover {
+    box-shadow:
+      0 12px 26px -10px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(215, 255, 0, 0.38),
+      inset 0 1px 0 rgba(215, 255, 0, 0.16);
+  }
+}
+
+.suncell-portal-liquid-btn:focus-visible .suncell-portal-liquid-icon,
+.suncell-portal-liquid-btn:active .suncell-portal-liquid-icon {
+  color: var(--suncell-liquid-ink-hover);
+}
+
+.dark .suncell-portal-liquid-btn:focus-visible,
+.dark .suncell-portal-liquid-btn:active {
+  box-shadow:
+    0 12px 26px -10px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(215, 255, 0, 0.38),
+    inset 0 1px 0 rgba(215, 255, 0, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-portal-liquid-btn,
+  .suncell-portal-liquid-btn .suncell-portal-liquid-icon {
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease !important;
+  }
+}
+
+/* ==========================================================================
+   Preventive Maintenance Progressive Strikethrough (LTR & RTL + Reverse)
+   ========================================================================== */
+.suncell-strike-text {
+  display: inline;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left 55%;
+  background-size: 0% 1.75px;
+  transition:
+    background-size 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+}
+
+html[dir="rtl"] .suncell-strike-text {
+  background-position: right 55%;
+}
+
+.suncell-strike-text[data-checked="true"] {
+  background-size: 100% 1.75px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-strike-text {
+    transition:
+      color 120ms ease,
+      opacity 120ms ease !important;
+  }
+}
+
+/* ==========================================================================
+   Shared "Back to Marketplace" Pill — Exact Optimize-by-Budget Liquid Wave
+   & Gradual Reverse Drain
+   ========================================================================== */
+.suncell-back-liquid-btn {
+  --suncell-liquid-fill: #0a192f;
+  --suncell-liquid-ink: #0a192f;
+  --suncell-liquid-ink-hover: #c6ff1a;
+  --suncell-liquid-border-hover: #0a192f;
+  background-image: none;
+  background-color: #faf6f0;
+  /* Hover-out (drain) timing: clear base background behind draining wave smoothly */
+  transition:
+    color 720ms cubic-bezier(0.42, 0.04, 0.24, 1) 240ms,
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    border-color 920ms cubic-bezier(0.42, 0.04, 0.24, 1) 180ms,
+    border-top-color 920ms cubic-bezier(0.42, 0.04, 0.24, 1) 180ms,
+    border-bottom-color 920ms cubic-bezier(0.42, 0.04, 0.24, 1) 180ms,
+    box-shadow 920ms cubic-bezier(0.42, 0.04, 0.24, 1) 180ms;
+}
+
+.dark .suncell-back-liquid-btn {
+  --suncell-liquid-fill: #0a192f;
+  --suncell-liquid-ink: #ffffff;
+  --suncell-liquid-ink-hover: #c6ff1a;
+  --suncell-liquid-border-hover: rgba(198, 255, 26, 0.55);
+  background-image: none;
+  background-color: rgba(11, 25, 54, 0.84);
+}
+
+.suncell-back-liquid-btn .suncell-back-liquid-icon {
+  color: inherit;
+  transition: color 720ms cubic-bezier(0.42, 0.04, 0.24, 1) 240ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suncell-back-liquid-btn:hover {
+    transition:
+      color 820ms cubic-bezier(0.42, 0.04, 0.24, 1) 360ms,
+      background-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 400ms,
+      border-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+      border-top-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+      border-bottom-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+      box-shadow 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms;
+  }
+
+  .suncell-back-liquid-btn:hover .suncell-back-liquid-icon {
+    transition: color 820ms cubic-bezier(0.42, 0.04, 0.24, 1) 360ms;
+  }
+
+  .dark .suncell-back-liquid-btn:hover {
+    box-shadow:
+      0 12px 26px -10px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(198, 255, 26, 0.38),
+      inset 0 1px 0 rgba(198, 255, 26, 0.16);
+  }
+}
+
+.suncell-back-liquid-btn:focus-visible,
+.suncell-back-liquid-btn:active {
+  transition:
+    color 820ms cubic-bezier(0.42, 0.04, 0.24, 1) 360ms,
+    background-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 400ms,
+    border-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+    border-top-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+    border-bottom-color 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms,
+    box-shadow 1150ms cubic-bezier(0.42, 0.04, 0.24, 1) 260ms;
+}
+
+.suncell-back-liquid-btn:focus-visible .suncell-back-liquid-icon,
+.suncell-back-liquid-btn:active .suncell-back-liquid-icon {
+  transition: color 820ms cubic-bezier(0.42, 0.04, 0.24, 1) 360ms;
+}
+
+.dark .suncell-back-liquid-btn:focus-visible,
+.dark .suncell-back-liquid-btn:active {
+  box-shadow:
+    0 12px 26px -10px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(198, 255, 26, 0.38),
+    inset 0 1px 0 rgba(198, 255, 26, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suncell-back-liquid-btn,
+  .suncell-back-liquid-btn:hover,
+  .suncell-back-liquid-btn:focus-visible,
+  .suncell-back-liquid-btn:active,
+  .suncell-back-liquid-btn .suncell-back-liquid-icon {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      border-top-color 180ms ease,
+      border-bottom-color 180ms ease,
+      box-shadow 180ms ease !important;
+  }
 }
 
 

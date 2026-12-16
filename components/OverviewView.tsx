@@ -5,33 +5,60 @@ import { motion } from 'motion/react';
 import {
   ArrowRight,
   BatteryCharging,
-  Check,
   ChevronDown,
-  CloudSun,
   Cpu,
   Home,
-  Minus,
-  SlidersHorizontal,
   Sun,
   TrendingUp,
   Zap,
 } from 'lucide-react';
-import { AppView, Language, SystemSizingResult } from '@/lib/types';
+import {
+  AppView,
+  Language,
+  SolarComponent,
+  SolarStore,
+  SystemSizingResult,
+} from '@/lib/types';
 import { Translations } from '@/lib/i18n';
 import InteractiveHeading from './InteractiveHeading';
+import StoreCard from './StoreCard';
+import ProductRail from './ProductRail';
+import SolarVillaShowcase3D from './SolarVillaShowcase3D';
+import LiquidWaveFill from './LiquidWaveFill';
 
 interface OverviewViewProps {
   lang: Language;
   t: Translations;
   sizing: SystemSizingResult;
+  stores: SolarStore[];
+  inventory: SolarComponent[];
+  favoriteProductIds: string[];
   onNavigate: (view: AppView) => void;
+  onVisitStore: (storeId: string) => void;
+  onAddToCart: (
+    componentId: string,
+    qty?: number,
+    sourceEl?: HTMLElement | null
+  ) => void;
+  onInspectProduct: (
+    product: SolarComponent,
+    sourceEl?: HTMLElement | null
+  ) => void;
+  onToggleFavoriteProduct: (componentId: string) => void;
 }
 
 export default function OverviewView({
   lang,
   t,
   sizing,
+  stores,
+  inventory,
+  favoriteProductIds,
   onNavigate,
+  onVisitStore,
+  onAddToCart,
+  onInspectProduct,
+  onToggleFavoriteProduct,
 }: OverviewViewProps) {
   const [expandedRoom, setExpandedRoom] = useState<string>('living');
 
@@ -78,57 +105,6 @@ export default function OverviewView({
     },
   ];
 
-  const benchmarks = [
-    {
-      aspectEn: 'Visual Room & Appliance Sizing',
-      aspectAr: 'تحجيم بصري للغرف والأجهزة',
-      pvwatts: false,
-      opensolar: false,
-      energysage: false,
-      suncell: true,
-    },
-    {
-      aspectEn: 'Budget-Constrained MCKP Optimization',
-      aspectAr: 'تحسين الميزانية بخوارزمية MCKP',
-      pvwatts: false,
-      opensolar: false,
-      energysage: false,
-      suncell: true,
-    },
-    {
-      aspectEn: 'Off-Grid Battery & Night Autonomy',
-      aspectAr: 'دعم المنظومات المستقلة والبطاريات',
-      pvwatts: false,
-      opensolar: 'partial',
-      energysage: false,
-      suncell: true,
-    },
-    {
-      aspectEn: 'Catalog-Grounded RAG Assistant',
-      aspectAr: 'مساعد تقني ذكي موثق (RAG)',
-      pvwatts: false,
-      opensolar: false,
-      energysage: false,
-      suncell: true,
-    },
-    {
-      aspectEn: 'Weather-Linked Load Rationalization',
-      aspectAr: 'توقعات الطقس وترشيد الأحمال',
-      pvwatts: false,
-      opensolar: false,
-      energysage: false,
-      suncell: true,
-    },
-    {
-      aspectEn: 'New + Used Parts & Local Technicians',
-      aspectAr: 'دعم السوق المحلي والمستعمل والفنيين',
-      pvwatts: false,
-      opensolar: false,
-      energysage: false,
-      suncell: true,
-    },
-  ];
-
   return (
     <div className="space-y-10">
       {/* Hero Section with Single Dominant Visual Anchor */}
@@ -138,16 +114,13 @@ export default function OverviewView({
         transition={{ duration: 0.3 }}
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
       >
-        <div className="lg:col-span-6 flex flex-col justify-center space-y-6 py-2">
-          <p className="text-sm font-semibold text-[#FF9A00] tracking-wide">
-            {t.brandName} · {t.brandTagline}
-          </p>
+        <div className="lg:col-span-6 flex flex-col justify-center space-y-5 py-2">
           <InteractiveHeading
             as="h1"
             text={t.overview.heroHeadline}
-            className="text-3xl sm:text-5xl font-bold leading-tight text-[#071E3D] dark:text-white [text-wrap:balance]"
+            className="font-editorial-serif font-semibold text-[2rem] sm:text-[2.65rem] lg:text-[clamp(2.1rem,3.35vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#0A192F] dark:text-white"
           />
-          <p className="text-base sm:text-lg text-[#071E3D]/75 dark:text-slate-300 leading-relaxed max-w-xl">
+          <p className="text-[15.5px] sm:text-[17px] font-normal text-[#0A192F]/72 dark:text-slate-300/90 leading-[1.68] tracking-[-0.005em] max-w-[33.5rem]">
             {t.overview.heroSubhead}
           </p>
 
@@ -165,9 +138,12 @@ export default function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('optimizer')}
-              className="liquid-glass rounded-full px-6 py-3.5 text-sm sm:text-base font-semibold text-[#071E3D] dark:text-white hover:scale-[1.02] transition-transform whitespace-nowrap shrink-0"
+              className="liquid-glass suncell-budget-liquid-btn rounded-full px-6 py-3.5 text-sm sm:text-base font-semibold whitespace-nowrap shrink-0"
             >
-              {t.overview.heroSecondary}
+              <LiquidWaveFill />
+              <span className="relative z-10 inline-flex items-center gap-2 suncell-budget-liquid-label">
+                {t.overview.heroSecondary}
+              </span>
             </button>
           </div>
         </div>
@@ -258,77 +234,75 @@ export default function OverviewView({
         </div>
       </motion.section>
 
-      {/* 3-Phase Lifecycle Strip */}
+      {/* Interactive 3D Solar Villa Lifecycle Showcase */}
       <section className="space-y-5">
         <InteractiveHeading
           as="h2"
           text={t.overview.lifecycleTitle}
           className="text-2xl font-bold text-[#071E3D] dark:text-white"
         />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <button
-            type="button"
-            onClick={() => onNavigate('studio')}
-            className="liquid-glass rounded-[2rem] p-6 text-start hover:scale-[1.01] transition-transform flex flex-col justify-between gap-4"
-          >
-            <div className="space-y-2.5">
-              <div className="h-11 w-11 rounded-full bg-[#FF9A00]/20 flex items-center justify-center text-[#FF9A00]">
-                <Home className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-bold text-[#071E3D] dark:text-white">
-                {t.overview.preSaleTitle}
-              </h3>
-              <p className="text-sm text-[#071E3D]/75 dark:text-slate-300 leading-relaxed">
-                {t.overview.preSaleDesc}
-              </p>
-            </div>
-            <span className="text-xs font-bold text-[#FE2553] flex items-center gap-1">
-              {t.nav.studio} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
-            </span>
-          </button>
+        <SolarVillaShowcase3D
+          lang={lang}
+          t={t}
+          sizing={sizing}
+          onNavigate={onNavigate}
+        />
+      </section>
 
+      {/* Independent Solar Stores & Merchandising Showcase */}
+      <section className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <InteractiveHeading
+              as="h2"
+              text={t.marketplace.featuredStoresTitle}
+              className="text-2xl font-bold text-[#071E3D] dark:text-white"
+            />
+            <p className="text-xs sm:text-sm text-[#071E3D]/70 dark:text-slate-300 mt-1">
+              {t.marketplace.featuredStoresSub}
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => onNavigate('optimizer')}
-            className="liquid-glass rounded-[2rem] p-6 text-start hover:scale-[1.01] transition-transform flex flex-col justify-between gap-4"
+            onClick={() => onNavigate('marketplace')}
+            className="rounded-full bg-[#081326] text-[#D4F128] dark:bg-[#FFB000] dark:text-[#081326] px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap hover:opacity-90 transition-opacity"
           >
-            <div className="space-y-2.5">
-              <div className="h-11 w-11 rounded-full bg-[#071E3D] flex items-center justify-center text-[#D4F128]">
-                <SlidersHorizontal className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-bold text-[#071E3D] dark:text-white">
-                {t.overview.saleTitle}
-              </h3>
-              <p className="text-sm text-[#071E3D]/75 dark:text-slate-300 leading-relaxed">
-                {t.overview.saleDesc}
-              </p>
-            </div>
-            <span className="text-xs font-bold text-[#FE2553] flex items-center gap-1">
-              {t.nav.optimizer} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('monitor')}
-            className="liquid-glass rounded-[2rem] p-6 text-start hover:scale-[1.01] transition-transform flex flex-col justify-between gap-4"
-          >
-            <div className="space-y-2.5">
-              <div className="h-11 w-11 rounded-full bg-[#FE2553]/15 flex items-center justify-center text-[#FE2553]">
-                <CloudSun className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-bold text-[#071E3D] dark:text-white">
-                {t.overview.postSaleTitle}
-              </h3>
-              <p className="text-sm text-[#071E3D]/75 dark:text-slate-300 leading-relaxed">
-                {t.overview.postSaleDesc}
-              </p>
-            </div>
-            <span className="text-xs font-bold text-[#FE2553] flex items-center gap-1">
-              {t.nav.monitor} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
-            </span>
+            <span>{t.marketplace.exploreAllStoresCta}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
           </button>
         </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {stores
+            .filter((s) => s.isFeatured)
+            .slice(0, 3)
+            .map((store) => (
+              <StoreCard
+                key={store.id}
+                store={store}
+                productCount={
+                  inventory.filter((item) => item.supplierId === store.id).length
+                }
+                lang={lang}
+                t={t}
+                onVisitStore={onVisitStore}
+                compact
+              />
+            ))}
+        </div>
+
+        <ProductRail
+          title={t.marketplace.railBestProducts}
+          items={inventory.filter((i) => i.isFeatured || i.promoPercent > 0).slice(0, 8)}
+          storesById={Object.fromEntries(stores.map((s) => [s.id, s]))}
+          favoriteProductIds={favoriteProductIds}
+          lang={lang}
+          t={t}
+          onAddToCart={onAddToCart}
+          onVisitStore={onVisitStore}
+          onInspectProduct={onInspectProduct}
+          onToggleFavoriteProduct={onToggleFavoriteProduct}
+        />
       </section>
 
       {/* SunCell Solar Engineering & Feasibility Report — Damascus Villa Reference */}
@@ -525,67 +499,6 @@ export default function OverviewView({
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Competitive Benchmark Table from Chapter 3 (Table 1.3) */}
-      <section className="liquid-glass rounded-[2.25rem] p-6 sm:p-8 space-y-5">
-        <div>
-          <InteractiveHeading
-            as="h2"
-            text={t.overview.benchmarkTitle}
-            className="text-xl sm:text-2xl font-bold text-[#071E3D] dark:text-white"
-          />
-          <p className="text-sm text-[#071E3D]/70 dark:text-slate-300 mt-1">
-            {t.overview.benchmarkSub}
-          </p>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-[#071E3D]/10 dark:border-white/10 text-[#071E3D]/70 dark:text-slate-300">
-                <th className="py-3 px-3 text-start font-semibold">
-                  {lang === 'ar' ? 'الميزة الهندسية' : 'Capability'}
-                </th>
-                <th className="py-3 px-3 text-center font-semibold">PVWatts</th>
-                <th className="py-3 px-3 text-center font-semibold">OpenSolar</th>
-                <th className="py-3 px-3 text-center font-semibold">EnergySage</th>
-                <th className="py-3 px-3 text-center font-bold text-[#071E3D] dark:text-[#D4F128]">
-                  {t.brandName}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#071E3D]/8 dark:divide-white/8">
-              {benchmarks.map((row) => (
-                <tr key={row.aspectEn}>
-                  <td className="py-3 px-3 font-medium text-[#071E3D] dark:text-slate-100">
-                    {lang === 'ar' ? row.aspectAr : row.aspectEn}
-                  </td>
-                  <td className="py-3 px-3 text-center">
-                    <Minus className="h-4 w-4 mx-auto text-slate-400" />
-                  </td>
-                  <td className="py-3 px-3 text-center">
-                    {row.opensolar === 'partial' ? (
-                      <span className="text-xs font-semibold text-[#FF9A00]">
-                        {lang === 'ar' ? 'محدود' : 'Partial'}
-                      </span>
-                    ) : (
-                      <Minus className="h-4 w-4 mx-auto text-slate-400" />
-                    )}
-                  </td>
-                  <td className="py-3 px-3 text-center">
-                    <Minus className="h-4 w-4 mx-auto text-slate-400" />
-                  </td>
-                  <td className="py-3 px-3 text-center">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#071E3D] text-[#D4F128]">
-                      <Check className="h-4 w-4" />
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </section>
     </div>

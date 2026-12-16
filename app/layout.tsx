@@ -3,6 +3,7 @@ import {
   Plus_Jakarta_Sans,
   JetBrains_Mono,
   Aref_Ruqaa,
+  Playfair_Display,
 } from 'next/font/google';
 import './globals.css';
 
@@ -10,6 +11,13 @@ const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-en',
+  display: 'swap',
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-serif',
   display: 'swap',
 });
 
@@ -55,7 +63,7 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable} ${arefRuqaa.variable}`}
+      className={`${plusJakarta.variable} ${playfairDisplay.variable} ${jetbrainsMono.variable} ${arefRuqaa.variable}`}
     >
       <body className="min-h-screen antialiased" suppressHydrationWarning>
         {children}

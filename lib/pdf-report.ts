@@ -1,17 +1,22 @@
 import { jsPDF } from 'jspdf';
+import { computeArchitecturalSummary } from './architecture-geometry';
 import {
   AdvancedSolarParams,
+  BalconyNode,
   FacilityType,
   MckpSolution,
   RoiResult,
   RoomNode,
   SystemSizingResult,
+  WallOpening,
 } from './types';
 
 export interface PdfReportPayload {
   projectName: string;
   facilityType: FacilityType;
   rooms: RoomNode[];
+  openings?: WallOpening[];
+  balconies?: BalconyNode[];
   params: AdvancedSolarParams;
   sizing: SystemSizingResult;
   mckp: MckpSolution | null;
@@ -78,7 +83,13 @@ export function exportEngineeringPdf(payload: PdfReportPayload): void {
       (sum, a) => sum + a.runWatts * a.quantity * (a.dayHours + a.nightHours),
       0
     );
-    addLine(`• ${room.nameEn} (${(roomWh / 1000).toFixed(2)} kWh/day)`, 11, true);
+    addLine(
+      `• ${room.nameEn} [${room.widthM.toFixed(1)}m x ${room.heightM.toFixed(1)}m = ${(
+        room.widthM * room.heightM
+      ).toFixed(1)} m2] (${(roomWh / 1000).toFixed(2)} kWh/day)`,
+      11,
+      true
+    );
     if (room.appliances.length === 0) {
       addLine('   - No appliances configured', 9.5, false, [100, 116, 139]);
     } else {
@@ -93,9 +104,45 @@ export function exportEngineeringPdf(payload: PdfReportPayload): void {
     }
   }
 
+  const openings = payload.openings ?? [];
+  const balconies = payload.balconies ?? [];
+  const archSummary = computeArchitecturalSummary(payload.rooms, openings, balconies);
+
+  y += 10;
+  addLine('3. Architectural Openings, Balconies & Daylight Schedule', 13, true);
+  addLine(
+    `Interior Room Area: ${archSummary.roomsAreaM2} m2  |  Exterior Balcony/Veranda Area: ${archSummary.balconiesAreaM2} m2  |  Window Glazing: ${archSummary.glazingAreaM2} m2 (${archSummary.naturalLightRatioPct}% glazing ratio)`
+  );
+  if (openings.length > 0) {
+    for (const op of openings) {
+      const host = payload.rooms.find((r) => r.id === op.roomId);
+      addLine(
+        `   - ${op.kind.toUpperCase()} (${op.subtype}) on ${host?.nameEn ?? op.roomId} [${op.wall} wall]: ${(
+          op.widthM * 100
+        ).toFixed(0)}cm x ${(op.heightM * 100).toFixed(0)}cm`,
+        9.5,
+        false,
+        [51, 65, 85]
+      );
+    }
+  }
+  if (balconies.length > 0) {
+    for (const bal of balconies) {
+      const host = payload.rooms.find((r) => r.id === bal.roomId);
+      addLine(
+        `   - ${bal.nameEn} (${bal.subtype}) attached to ${host?.nameEn ?? bal.roomId} [${bal.wall} exterior]: ${bal.widthM.toFixed(
+          2
+        )}m x ${bal.depthM.toFixed(2)}m (${(bal.widthM * bal.depthM).toFixed(2)} m2) | Surface: ${bal.surface}, Railing: ${bal.hasRailing ? bal.railingStyle : 'none'}`,
+        9.5,
+        false,
+        [51, 65, 85]
+      );
+    }
+  }
+
   if (payload.mckp) {
     y += 10;
-    addLine('3. MCKP Budget-Optimized Hardware Selection', 13, true);
+    addLine('4. MCKP Budget-Optimized Hardware Selection', 13, true);
     if (payload.mckp.feasible && payload.mckp.panel && payload.mckp.inverter && payload.mckp.battery) {
       addLine(
         `• Panels: ${payload.mckp.panelCount}x ${payload.mckp.panel.brand} ${payload.mckp.panel.modelEn} ($${payload.mckp.panel.priceUsd} ea)`
@@ -119,7 +166,7 @@ export function exportEngineeringPdf(payload: PdfReportPayload): void {
 
   if (payload.roi) {
     y += 10;
-    addLine('4. Financial Return on Investment (ROI)', 13, true);
+    addLine('5. Financial Return on Investment (ROI)', 13, true);
     addLine(
       `Monthly Savings vs. Legacy Bills: $${payload.roi.monthlySavingsUsd}/mo  |  Annual Savings: $${payload.roi.annualSavingsUsd}/yr`
     );

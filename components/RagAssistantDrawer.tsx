@@ -1,7 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import { BookOpen, Bot, Loader2, Send, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  BookOpen,
+  Bot,
+  Loader2,
+  Minimize2,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import {
   ChatMessage,
   Language,
@@ -10,7 +19,16 @@ import {
 } from '@/lib/types';
 import { Translations } from '@/lib/i18n';
 
+export interface FlyOriginDelta {
+  x: number;
+  y: number;
+  scale: number;
+}
+
 interface RagAssistantDrawerProps {
+  open: boolean;
+  originDelta: FlyOriginDelta;
+  onRequestClose: () => void;
   lang: Language;
   t: Translations;
   sizing: SystemSizingResult;
@@ -18,17 +36,44 @@ interface RagAssistantDrawerProps {
   roofAreaM2: number;
 }
 
+const MODAL_TARGET_WIDTH = 560;
+
+export function computeFlyDeltaFromElement(
+  el: HTMLElement | null
+): FlyOriginDelta {
+  if (typeof window === 'undefined' || !el) {
+    return { x: 0, y: 240, scale: 0.1 };
+  }
+  const rect = el.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const btnCenterX = rect.left + rect.width / 2;
+  const btnCenterY = rect.top + rect.height / 2;
+  const targetWidth = Math.min(MODAL_TARGET_WIDTH, vw - 24);
+  return {
+    x: btnCenterX - vw / 2,
+    y: btnCenterY - vh / 2,
+    scale: Math.max(0.08, Math.min(0.22, rect.width / targetWidth)),
+  };
+}
+
 export default function RagAssistantDrawer({
+  open,
+  originDelta,
+  onRequestClose,
   lang,
   t,
   sizing,
   mckp,
   roofAreaM2,
 }: RagAssistantDrawerProps) {
-  const [open, setOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const msgCounterRef = React.useRef(1);
+  const msgCounterRef = useRef(1);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -38,6 +83,29 @@ export default function RagAssistantDrawer({
     },
   ]);
 
+  // Keep conversation scrolled to latest message and focus input when opened
+  useEffect(() => {
+    if (!open) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [open, messages.length, loading]);
+
+  // Escape key dismissal triggers animated fly-back close
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onRequestClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, onRequestClose]);
+
+  // Preserve exact existing RAG context builder
   const buildSystemContext = () => {
     const mckpLine = mckp.feasible
       ? `MCKP Selection: ${mckp.panelCount}x ${mckp.panel?.brand} ${mckp.panel?.modelEn}, 1x ${mckp.inverter?.brand} ${mckp.inverter?.modelEn}, ${mckp.batteryCount}x ${mckp.battery?.brand} ${mckp.battery?.modelEn} ($${mckp.effectiveCostAfterPromoUsd}).`
@@ -53,6 +121,7 @@ export default function RagAssistantDrawer({
     }. Required Battery: ${sizing.requiredBatteryAh} Ah @ 48V. ${mckpLine}`;
   };
 
+  // Preserve exact existing RAG query pipeline & /api/assistant backend connection
   const sendQuery = async (questionText: string) => {
     const trimmed = questionText.trim();
     if (!trimmed || loading) return;
@@ -111,131 +180,217 @@ export default function RagAssistantDrawer({
     }
   };
 
-  return (
-    <>
-      {/* Floating Capsule Launcher */}
-      <div className="fixed bottom-3 sm:bottom-4 end-3 sm:end-5 z-40">
-        <button
-          type="button"
-          onClick={() => setOpen((p) => !p)}
-          className="rounded-full bg-[#071E3D] text-[#D4F128] hover:bg-[#0b2a54] shadow-xl shadow-[#071E3D]/30 border border-[#FF9A00]/40 p-3 sm:px-4 sm:py-2.5 flex items-center gap-2 text-xs sm:text-sm font-bold transition-transform hover:scale-[1.03]"
-          aria-label={t.global.askAssistant}
-        >
-          <Bot className="h-5 w-5 text-[#FF9A00]" />
-          <span className="hidden sm:inline whitespace-nowrap">
-            {t.global.askAssistant}
-          </span>
-        </button>
-      </div>
+  const isRtl = lang === 'ar';
 
-      {/* Liquid Glass Drawer */}
+  const modalVariants = {
+    hidden: (delta: FlyOriginDelta) =>
+      prefersReducedMotion
+        ? { opacity: 0, scale: 0.98 }
+        : {
+            x: delta.x,
+            y: delta.y,
+            scale: delta.scale,
+            opacity: 0.15,
+            borderRadius: '9999px',
+          },
+    visible: prefersReducedMotion
+      ? { opacity: 1, scale: 1 }
+      : {
+          x: 0,
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          borderRadius: '2rem',
+        },
+    exit: (delta: FlyOriginDelta) =>
+      prefersReducedMotion
+        ? { opacity: 0, scale: 0.98 }
+        : {
+            x: delta.x,
+            y: delta.y,
+            scale: delta.scale,
+            opacity: 0,
+            borderRadius: '9999px',
+          },
+  };
+
+  return (
+    <AnimatePresence custom={originDelta}>
       {open && (
-        <div className="fixed bottom-20 end-4 sm:end-6 z-50 w-[calc(100vw-2rem)] sm:w-[430px] max-h-[75vh] flex flex-col liquid-glass bg-white/95 dark:bg-[#071E3D]/95 rounded-[2rem] shadow-2xl overflow-hidden">
-          <div className="bg-[#071E3D] text-white px-5 py-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="h-9 w-9 rounded-full bg-[#FF9A00] text-[#071E3D] flex items-center justify-center shrink-0">
-                <Bot className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-sm font-bold truncate">{t.assistant.title}</h2>
-                <p className="text-[11px] text-slate-300 truncate">
-                  {t.assistant.subtitle}
-                </p>
+        <div
+          dir={isRtl ? 'rtl' : 'ltr'}
+          className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 pointer-events-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.assistant.title}
+        >
+          {/* Subtle Blurred Backdrop */}
+          <motion.div
+            key="rag-backdrop"
+            aria-hidden="true"
+            onClick={onRequestClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.12 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 bg-[#081326]/50 backdrop-blur-md"
+          />
+
+          {/* Centered Floating AI Chat Window with FLIP Fly-to-Center & Reverse Fly-Back */}
+          <motion.div
+            key="rag-modal-panel"
+            custom={originDelta}
+            variants={modalVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.14 }
+                : {
+                    duration: 0.4,
+                    ease: [0.22, 1, 0.36, 1],
+                  }
+            }
+            style={{ transformOrigin: 'center center' }}
+            className="relative z-10 w-full max-w-[560px] h-[min(78vh,640px)] flex flex-col bg-[#FFFDF7]/98 dark:bg-[#081326]/96 backdrop-blur-xl border border-[#E6DEC8] dark:border-[#FFB000]/30 shadow-[0_32px_90px_-18px_rgba(8,19,38,0.55)] overflow-hidden"
+          >
+            {/* Premium SunCell AI Header */}
+            <div className="bg-[#081326] text-white px-5 py-4 flex items-center justify-between gap-3 border-b border-[#FFB000]/25 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFB000] to-[#FF9A00] text-[#081326] flex items-center justify-center shrink-0 shadow-md shadow-[#FFB000]/25">
+                  <Sparkles className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm sm:text-base font-bold truncate text-white">
+                      {t.assistant.title}
+                    </h2>
+                  </div>
+                  <p className="text-[11px] text-slate-300 truncate flex items-center gap-1.5">
+                    <Bot className="h-3 w-3 text-[#D4F128] shrink-0" />
+                    <span className="truncate">{t.assistant.subtitle}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={onRequestClose}
+                  className="rounded-full p-2 text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+                  aria-label={t.assistant.minimizeLabel}
+                  title={t.assistant.minimizeLabel}
+                >
+                  <Minimize2 className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onRequestClose}
+                  className="suncell-close-btn rounded-full min-w-[34px] min-h-[34px] p-2 flex items-center justify-center hover:!bg-[#FF224C]/18 hover:!text-[#FF4D6D]"
+                  aria-label={t.assistant.closeLabel}
+                  title={t.assistant.closeLabel}
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="rounded-full p-1.5 hover:bg-white/10"
-              aria-label="Close assistant"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${
-                  msg.role === 'user' ? 'items-end' : 'items-start'
-                }`}
-              >
-                <div
-                  className={`max-w-[88%] rounded-3xl px-4 py-3 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
-                    msg.role === 'user'
-                      ? 'bg-[#FE2553] text-white'
-                      : 'bg-white/85 dark:bg-white/10 text-[#071E3D] dark:text-slate-100 border border-[#071E3D]/10 dark:border-white/10'
-                  }`}
-                >
-                  {msg.id === 'welcome' ? t.assistant.welcomeMessage : msg.text}
-                </div>
-                {msg.citations && msg.citations.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-1 px-1">
-                    {msg.citations.map((cit) => (
-                      <span
-                        key={cit}
-                        className="inline-flex items-center gap-1 text-[10px] text-[#071E3D]/70 dark:text-[#D4F128]"
-                      >
-                        <BookOpen className="h-3 w-3 text-[#FF9A00]" />
-                        {cit}
-                      </span>
-                    ))}
+            {/* Message History (Proper RTL & LTR alignment) */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 cad-scrollbar bg-[#FAF7F0]/60 dark:bg-[#050E1D]/55">
+              {messages.map((msg) => {
+                const isUser = msg.role === 'user';
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${
+                      isUser ? 'items-end' : 'items-start'
+                    }`}
+                  >
+                    <div
+                      dir={isRtl ? 'rtl' : 'ltr'}
+                      className={`max-w-[88%] rounded-3xl px-4 py-3 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-start shadow-sm ${
+                        isUser
+                          ? 'bg-[#FE2553] text-white'
+                          : 'bg-white dark:bg-[#0D2240] text-[#071E3D] dark:text-slate-100 border border-[#E6DEC8] dark:border-white/10'
+                      }`}
+                    >
+                      {msg.id === 'welcome' ? t.assistant.welcomeMessage : msg.text}
+                    </div>
+                    {msg.citations && msg.citations.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5 px-1">
+                        {msg.citations.map((cit) => (
+                          <span
+                            key={cit}
+                            className="inline-flex items-center gap-1 text-[10px] font-medium text-[#071E3D]/75 dark:text-[#D4F128]"
+                          >
+                            <BookOpen className="h-3 w-3 text-[#FFB000] shrink-0" />
+                            <span>{cit}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            ))}
-            {loading && (
-              <div className="flex items-center gap-2 text-xs text-[#071E3D]/70 dark:text-slate-300 px-2">
-                <Loader2 className="h-4 w-4 animate-spin text-[#FF9A00]" />
-                <span>{lang === 'ar' ? 'جاري البحث في الكتالوجات...' : 'Searching technical catalogs...'}</span>
-              </div>
-            )}
-          </div>
+                );
+              })}
 
-          {/* Quick Suggested Prompts */}
-          <div className="px-4 pb-2 flex gap-1.5 overflow-x-auto">
-            {[t.assistant.quickQ1, t.assistant.quickQ2, t.assistant.quickQ3].map(
-              (q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => sendQuery(q)}
-                  className="rounded-full bg-[#071E3D]/8 dark:bg-white/10 hover:bg-[#FF9A00]/20 px-3 py-1 text-[11px] font-medium text-[#071E3D] dark:text-slate-200 whitespace-nowrap shrink-0"
-                >
-                  {q}
-                </button>
-              )
-            )}
-          </div>
+              {loading && (
+                <div className="flex items-center gap-2 text-xs text-[#071E3D]/75 dark:text-slate-300 px-2 py-1">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#FFB000]" />
+                  <span>
+                    {lang === 'ar'
+                      ? 'جاري البحث في الكتالوجات...'
+                      : 'Searching technical catalogs...'}
+                  </span>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
 
-          {/* Input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendQuery(input);
-            }}
-            className="p-3 border-t border-[#071E3D]/10 dark:border-white/10 flex items-center gap-2"
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={t.assistant.placeholder}
-              className="flex-1 rounded-full bg-white/85 dark:bg-white/10 border border-[#071E3D]/15 px-4 py-2 text-xs sm:text-sm text-[#071E3D] dark:text-white"
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="rounded-full bg-[#071E3D] text-[#D4F128] dark:bg-[#FF9A00] dark:text-[#071E3D] p-2.5 disabled:opacity-40 shrink-0"
-              aria-label={t.assistant.send}
+            {/* Quick Suggested Prompts */}
+            <div className="px-4 py-2.5 bg-[#FFFDF7] dark:bg-[#081326] border-t border-[#E6DEC8]/70 dark:border-white/10 flex gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden shrink-0">
+              {[t.assistant.quickQ1, t.assistant.quickQ2, t.assistant.quickQ3].map(
+                (q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => sendQuery(q)}
+                    className="rounded-full bg-[#0A192F]/6 dark:bg-white/10 hover:bg-[#FFB000]/22 px-3 py-1.5 text-[11px] font-semibold text-[#071E3D] dark:text-slate-200 whitespace-nowrap shrink-0 transition-colors border border-transparent hover:border-[#FFB000]/40"
+                  >
+                    {q}
+                  </button>
+                )
+              )}
+            </div>
+
+            {/* Input Composer */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendQuery(input);
+              }}
+              className="p-3.5 bg-[#FFFDF7] dark:bg-[#081326] border-t border-[#E6DEC8] dark:border-white/10 flex items-center gap-2.5 shrink-0"
             >
-              <Send className="h-4 w-4 rtl:rotate-180" />
-            </button>
-          </form>
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={t.assistant.placeholder}
+                className="flex-1 rounded-full bg-[#FAF7F0] dark:bg-white/10 border border-[#E6DEC8] dark:border-white/15 px-4 py-2.5 text-xs sm:text-sm text-[#071E3D] dark:text-white placeholder:text-[#071E3D]/45 dark:placeholder:text-slate-400 focus:outline-none focus:border-[#FFB000]"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="rounded-full bg-[#081326] text-[#D4F128] hover:bg-[#0f2547] dark:bg-[#FFB000] dark:text-[#081326] h-10 w-10 flex items-center justify-center disabled:opacity-40 shrink-0 transition-transform active:scale-95"
+                aria-label={t.assistant.send}
+              >
+                <Send className="h-4 w-4 rtl:rotate-180" />
+              </button>
+            </form>
+          </motion.div>
         </div>
       )}
-    </>
+    </AnimatePresence>
   );
 }

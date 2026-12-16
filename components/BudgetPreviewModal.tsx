@@ -65,10 +65,10 @@ export default function BudgetPreviewModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 hover:bg-[#08142B]/10 dark:hover:bg-white/10"
+            className="suncell-close-btn rounded-full min-w-[36px] min-h-[36px] p-2 flex items-center justify-center shrink-0"
             aria-label="Close"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
 
