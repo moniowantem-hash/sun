@@ -2,6 +2,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* Typography Stacks */
+  --font-en: "Plus Jakarta Sans", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-ar-ruqah: "Aref Ruqaa", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+
   /* SunCell Brand Design Tokens */
   --suncell-navy: #0a192f;
   --suncell-navy-deep: #081326;

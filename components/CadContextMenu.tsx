@@ -12,8 +12,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Maximize2,
   Pencil,
   PlusCircle,
+  Power,
   RefreshCw,
   Search,
   Shirt,
@@ -85,8 +87,11 @@ interface CadContextMenuProps {
   lang: Language;
   t: Translations;
   rooms: RoomNode[];
+  masterPower: boolean;
   allowOverlap: boolean;
   onToggleAllowOverlap: () => void;
+  onFitPlan: () => void;
+  onToggleMasterPower: () => void;
   onSelectPresetRoom: (
     preset: SmartRoomPreset,
     worldXM: number,
@@ -140,8 +145,11 @@ export default function CadContextMenu({
   lang,
   t,
   rooms,
+  masterPower,
   allowOverlap,
   onToggleAllowOverlap,
+  onFitPlan,
+  onToggleMasterPower,
   onSelectPresetRoom,
   onEditRoom,
   onAddApplianceToRoom,
@@ -349,10 +357,10 @@ export default function CadContextMenu({
               transition: { duration: 0.14, ease: STUDIO_EASE_FOLD },
             }
       }
-      className="z-[90] w-[296px] sm:w-[316px] rounded-2xl border border-[#E6DEC8] dark:border-[#1E3A5F] bg-[#FFFDF7]/98 dark:bg-[#081326]/98 text-[#0A192F] dark:text-[#F8FAFC] shadow-[0_24px_56px_-14px_rgba(7,30,61,0.42),0_0_0_1px_rgba(255,176,0,0.14)] backdrop-blur-xl overflow-hidden select-none"
+      className="z-[90] w-[296px] sm:w-[316px] rounded-2xl border border-[#FAF6F0]/15 bg-[#0A192F]/97 text-[#FAF6F0] shadow-[0_24px_56px_-14px_rgba(5,14,29,0.78),0_0_0_1px_rgba(255,176,0,0.16)] backdrop-blur-xl overflow-hidden select-none"
     >
       {/* Top SunCell Navy & Gold Accent Header */}
-      <div className="bg-[#071E3D] dark:bg-[#0B2341] px-3.5 py-2.5 border-b border-[#FFB000]/25 flex items-center justify-between gap-2">
+      <div className="bg-[#07162B] px-3.5 py-2.5 border-b border-[#FAF6F0]/12 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           {subview !== 'root' ? (
             <button
@@ -425,7 +433,7 @@ export default function CadContextMenu({
 
       {/* GRID RIGHT-CLICK: 10 SMART ROOM PRESETS */}
       {target.kind === 'grid' && (
-        <div className="p-1.5 max-h-[64vh] overflow-y-auto cad-scrollbar space-y-0.5">
+        <div className="p-1.5 max-h-[54vh] overflow-y-auto cad-scrollbar space-y-0.5">
           {SMART_ROOM_PRESETS.map((preset, idx) => {
             const totalPresetWatts = preset.appliances.reduce(
               (s, a) => s + a.runWatts,
@@ -443,24 +451,24 @@ export default function CadContextMenu({
                   onSelectPresetRoom(preset, target.worldXM, target.worldYM);
                   onClose();
                 }}
-                className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 text-start transition-all duration-150 hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] hover:translate-x-0.5 rtl:hover:-translate-x-0.5 hover:shadow-sm focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128] dark:focus:bg-[#D4F128] dark:focus:text-[#071E3D]"
+                className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 text-start text-[#FAF6F0] transition-all duration-150 hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] hover:translate-x-0.5 rtl:hover:-translate-x-0.5 focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="h-7 w-7 rounded-lg bg-[#FBF7EF] dark:bg-[#0F2747] border border-[#E6DEC8] dark:border-[#1E3A5F] text-[#071E3D] dark:text-[#D4F128] group-hover:bg-[#D4F128]/20 group-hover:border-[#D4F128]/50 group-hover:text-[#D4F128] dark:group-hover:bg-[#071E3D]/15 dark:group-hover:text-[#071E3D] flex items-center justify-center transition-colors shrink-0">
+                  <span className="h-7 w-7 rounded-lg bg-[#FAF6F0]/8 border border-[#FAF6F0]/14 text-[#C6FF1A] group-hover:bg-[#C6FF1A] group-hover:border-[#C6FF1A] group-hover:text-[#0A192F] flex items-center justify-center transition-colors shrink-0">
                     {renderPresetRoomIcon(preset.iconKey)}
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-bold leading-tight truncate">
                       {lang === 'ar' ? preset.nameAr : preset.nameEn}
                     </p>
-                    <p className="text-[10px] font-mono-num text-[#64748B] dark:text-slate-400 group-hover:text-[#FFB000] dark:group-hover:text-[#071E3D]/80 truncate">
+                    <p className="text-[10px] font-mono-num text-[#FAF6F0]/60 group-hover:text-[#FAF6F0]/85 truncate">
                       {preset.appliances.length} {t.studio.ctxPresetDevicesLabel} ·{' '}
                       {preset.widthM}×{preset.heightM}m
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-md px-1.5 py-0.5 text-[10px] font-mono-num font-bold bg-[#FBF7EF] dark:bg-[#0F2747] border border-[#E6DEC8] dark:border-[#1E3A5F] text-[#B45309] dark:text-[#FFB000] group-hover:bg-[#D4F128] group-hover:text-[#071E3D] group-hover:border-transparent dark:group-hover:bg-[#071E3D] dark:group-hover:text-[#D4F128] shrink-0 transition-colors">
+                <span className="rounded-md px-1.5 py-0.5 text-[10px] font-mono-num font-bold bg-[#FAF6F0]/8 border border-[#FAF6F0]/14 text-[#FFB000] group-hover:bg-[#C6FF1A] group-hover:text-[#0A192F] group-hover:border-transparent shrink-0 transition-colors">
                   {totalPresetWatts}W
                 </span>
               </motion.button>
@@ -480,10 +488,10 @@ export default function CadContextMenu({
               onEditRoom(targetRoom.id);
               onClose();
             }}
-            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
           >
             <span className="flex items-center gap-2.5">
-              <SlidersHorizontal className="h-4 w-4 text-[#0369A1] dark:text-[#38BDF8] group-hover:text-current" />
+              <SlidersHorizontal className="h-4 w-4 text-[#C6FF1A] group-hover:text-current" />
               <span>{t.studio.ctxEditRoom}</span>
             </span>
           </button>
@@ -496,10 +504,10 @@ export default function CadContextMenu({
               setSearchTerm('');
               setSubview('add-appliance');
             }}
-            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
           >
             <span className="flex items-center gap-2.5">
-              <PlusCircle className="h-4 w-4 text-emerald-600 dark:text-[#D4F128] group-hover:text-current" />
+              <PlusCircle className="h-4 w-4 text-[#C6FF1A] group-hover:text-current" />
               <span>{t.studio.ctxAddAppliance}</span>
             </span>
             <ChevronRight className="h-3.5 w-3.5 opacity-60 rtl:rotate-180" />
@@ -513,10 +521,10 @@ export default function CadContextMenu({
               onDuplicateRoom(targetRoom.id);
               onClose();
             }}
-            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
           >
             <span className="flex items-center gap-2.5">
-              <Copy className="h-4 w-4 text-[#B45309] dark:text-[#FFB000] group-hover:text-current" />
+              <Copy className="h-4 w-4 text-[#FFB000] group-hover:text-current" />
               <span>{t.studio.ctxDuplicateRoom}</span>
             </span>
           </button>
@@ -526,10 +534,10 @@ export default function CadContextMenu({
             role="menuitem"
             data-ctx-item="true"
             onClick={() => setSubview('change-type')}
-            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
           >
             <span className="flex items-center gap-2.5">
-              <Tag className="h-4 w-4 text-[#0369A1] dark:text-[#38BDF8] group-hover:text-current" />
+              <Tag className="h-4 w-4 text-[#38BDF8] group-hover:text-current" />
               <span>{t.studio.ctxChangeRoomType}</span>
             </span>
             <ChevronRight className="h-3.5 w-3.5 opacity-60 rtl:rotate-180" />
@@ -545,15 +553,15 @@ export default function CadContextMenu({
               );
               setSubview('rename');
             }}
-            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
           >
             <span className="flex items-center gap-2.5">
-              <Pencil className="h-4 w-4 text-[#B45309] dark:text-[#FFB000] group-hover:text-current" />
+              <Pencil className="h-4 w-4 text-[#FFB000] group-hover:text-current" />
               <span>{t.studio.ctxRenameRoom}</span>
             </span>
           </button>
 
-          <div className="my-1 border-t border-[#E6DEC8] dark:border-[#1E3A5F]" />
+          <div className="my-1 border-t border-[#FAF6F0]/12" />
 
           <button
             type="button"
@@ -566,7 +574,7 @@ export default function CadContextMenu({
               onDeleteRoom(targetRoom.id);
               onClose();
             }}
-            className="w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-bold text-[#FF224C] hover:bg-[#FF224C]/12 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:bg-[#FF224C]/12"
+            className="w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-bold text-[#FF6B86] hover:bg-[#FF224C]/16 hover:text-[#FF224C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:bg-[#FF224C]/16"
           >
             <span className="flex items-center gap-2.5">
               <Trash2 className="h-4 w-4" />
@@ -580,14 +588,14 @@ export default function CadContextMenu({
       {target.kind === 'room' && targetRoom && subview === 'add-appliance' && (
         <div className="p-2 space-y-2">
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-[#64748B] absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
+            <Search className="h-3.5 w-3.5 text-[#FAF6F0]/55 absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t.studio.ctxSearchAppliances}
-              className="w-full rounded-lg bg-[#FBF7EF] dark:bg-[#0F2747] border border-[#E6DEC8] dark:border-[#1E3A5F] ps-8 pe-2.5 py-1.5 text-xs focus:outline-none focus:border-[#071E3D] dark:focus:border-[#D4F128]"
+              className="w-full rounded-lg bg-[#07162B] border border-[#FAF6F0]/15 ps-8 pe-2.5 py-1.5 text-xs text-[#FAF6F0] placeholder:text-[#FAF6F0]/45 focus:outline-none focus:border-[#C6FF1A]"
             />
           </div>
           <div className="max-h-[44vh] overflow-y-auto cad-scrollbar space-y-0.5">
@@ -601,12 +609,12 @@ export default function CadContextMenu({
                   onAddApplianceToRoom(targetRoom.id, item);
                   onClose();
                 }}
-                className="group w-full rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-start text-xs hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-colors"
+                className="group w-full rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-start text-xs text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-colors"
               >
                 <span className="font-semibold truncate">
                   {lang === 'ar' ? item.nameAr : item.nameEn}
                 </span>
-                <span className="font-mono-num text-[10px] font-bold text-[#B45309] dark:text-[#FFB000] group-hover:text-current shrink-0">
+                <span className="font-mono-num text-[10px] font-bold text-[#FFB000] group-hover:text-current shrink-0">
                   {item.runWatts}W
                 </span>
               </button>
@@ -632,8 +640,8 @@ export default function CadContextMenu({
                 }}
                 className={`w-full rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-start text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#071E3D] text-[#D4F128] dark:bg-[#D4F128] dark:text-[#071E3D]'
-                    : 'hover:bg-[#FBF7EF] dark:hover:bg-[#0F2747]'
+                    ? 'bg-[#C6FF1A] text-[#0A192F]'
+                    : 'text-[#FAF6F0] hover:bg-[#FAF6F0]/10'
                 }`}
               >
                 <span>{lang === 'ar' ? rt.labelAr : rt.labelEn}</span>
@@ -658,7 +666,7 @@ export default function CadContextMenu({
           className="p-3 space-y-2.5"
         >
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-300">
+            <span className="text-[11px] font-bold text-[#FAF6F0]/75">
               {t.studio.ctxRenameRoom}
             </span>
             <input
@@ -666,20 +674,20 @@ export default function CadContextMenu({
               type="text"
               value={renameDraft}
               onChange={(e) => setRenameDraft(e.target.value)}
-              className="w-full rounded-lg bg-[#FBF7EF] dark:bg-[#0F2747] border border-[#E6DEC8] dark:border-[#1E3A5F] px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#071E3D] dark:focus:border-[#D4F128]"
+              className="w-full rounded-lg bg-[#07162B] border border-[#FAF6F0]/15 px-2.5 py-1.5 text-xs font-semibold text-[#FAF6F0] focus:outline-none focus:border-[#C6FF1A]"
             />
           </label>
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setSubview('root')}
-              className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-[#64748B] hover:bg-[#FBF7EF] dark:hover:bg-[#0F2747]"
+              className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-[#FAF6F0]/75 hover:bg-[#FAF6F0]/10"
             >
               {t.studio.ctxBack}
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#071E3D] text-[#D4F128] dark:bg-[#D4F128] dark:text-[#071E3D] px-3 py-1 text-[11px] font-bold hover:opacity-90"
+              className="rounded-lg bg-[#C6FF1A] text-[#0A192F] px-3 py-1 text-[11px] font-bold hover:opacity-90"
             >
               {t.studio.ctxApplyRename}
             </button>
@@ -701,10 +709,10 @@ export default function CadContextMenu({
                 onEditAppliance(targetRoom.id, targetAppliance.instanceId);
                 onClose();
               }}
-              className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+              className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
             >
               <span className="flex items-center gap-2.5">
-                <SlidersHorizontal className="h-4 w-4 text-[#0369A1] dark:text-[#38BDF8] group-hover:text-current" />
+                <SlidersHorizontal className="h-4 w-4 text-[#C6FF1A] group-hover:text-current" />
                 <span>{t.studio.ctxEditAppliance}</span>
               </span>
             </button>
@@ -717,10 +725,10 @@ export default function CadContextMenu({
                 onDuplicateAppliance(targetRoom.id, targetAppliance.instanceId);
                 onClose();
               }}
-              className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+              className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
             >
               <span className="flex items-center gap-2.5">
-                <Copy className="h-4 w-4 text-[#B45309] dark:text-[#FFB000] group-hover:text-current" />
+                <Copy className="h-4 w-4 text-[#FFB000] group-hover:text-current" />
                 <span>{t.studio.ctxDuplicateAppliance}</span>
               </span>
             </button>
@@ -733,16 +741,16 @@ export default function CadContextMenu({
                 setSearchTerm('');
                 setSubview('replace-appliance');
               }}
-              className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D] transition-all focus:outline-none focus:bg-[#071E3D] focus:text-[#D4F128]"
+              className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
             >
               <span className="flex items-center gap-2.5">
-                <RefreshCw className="h-4 w-4 text-emerald-600 dark:text-[#D4F128] group-hover:text-current" />
+                <RefreshCw className="h-4 w-4 text-[#C6FF1A] group-hover:text-current" />
                 <span>{t.studio.ctxReplaceAppliance}</span>
               </span>
               <ChevronRight className="h-3.5 w-3.5 opacity-60 rtl:rotate-180" />
             </button>
 
-            <div className="my-1 border-t border-[#E6DEC8] dark:border-[#1E3A5F]" />
+            <div className="my-1 border-t border-[#FAF6F0]/12" />
 
             <button
               type="button"
@@ -752,7 +760,7 @@ export default function CadContextMenu({
                 onRemoveAppliance(targetRoom.id, targetAppliance.instanceId);
                 onClose();
               }}
-              className="w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-bold text-[#FF224C] hover:bg-[#FF224C]/12 transition-colors focus:outline-none focus:bg-[#FF224C]/12"
+              className="w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-bold text-[#FF6B86] hover:bg-[#FF224C]/16 hover:text-[#FF224C] transition-colors focus:outline-none focus:bg-[#FF224C]/16"
             >
               <span className="flex items-center gap-2.5">
                 <Trash2 className="h-4 w-4" />
@@ -769,14 +777,14 @@ export default function CadContextMenu({
         subview === 'replace-appliance' && (
           <div className="p-2 space-y-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-[#64748B] absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
+              <Search className="h-3.5 w-3.5 text-[#FAF6F0]/55 absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={t.studio.ctxSearchAppliances}
-                className="w-full rounded-lg bg-[#FBF7EF] dark:bg-[#0F2747] border border-[#E6DEC8] dark:border-[#1E3A5F] ps-8 pe-2.5 py-1.5 text-xs focus:outline-none focus:border-[#071E3D] dark:focus:border-[#D4F128]"
+                className="w-full rounded-lg bg-[#07162B] border border-[#FAF6F0]/15 ps-8 pe-2.5 py-1.5 text-xs text-[#FAF6F0] placeholder:text-[#FAF6F0]/45 focus:outline-none focus:border-[#C6FF1A]"
               />
             </div>
             <div className="max-h-[44vh] overflow-y-auto cad-scrollbar space-y-0.5">
@@ -798,14 +806,14 @@ export default function CadContextMenu({
                     }}
                     className={`group w-full rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-start text-xs transition-colors ${
                       isSame
-                        ? 'bg-[#071E3D]/10 dark:bg-[#D4F128]/15 font-bold'
-                        : 'hover:bg-[#071E3D] hover:text-[#D4F128] dark:hover:bg-[#D4F128] dark:hover:text-[#071E3D]'
+                        ? 'bg-[#C6FF1A] text-[#0A192F] font-bold'
+                        : 'text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A]'
                     }`}
                   >
                     <span className="font-semibold truncate">
                       {lang === 'ar' ? item.nameAr : item.nameEn}
                     </span>
-                    <span className="font-mono-num text-[10px] font-bold text-[#B45309] dark:text-[#FFB000] group-hover:text-current shrink-0">
+                    <span className="font-mono-num text-[10px] font-bold text-[#FFB000] group-hover:text-current shrink-0">
                       {item.runWatts}W
                     </span>
                   </button>
@@ -814,6 +822,61 @@ export default function CadContextMenu({
             </div>
           </div>
         )}
+
+      {/* WORKSPACE & PROJECT CONTROLS (Fit Plan + Turn Project Off/On) */}
+      {subview === 'root' && (
+        <div className="border-t border-[#FAF6F0]/12 bg-[#07162B]/80 p-1.5 space-y-0.5">
+          <button
+            type="button"
+            role="menuitem"
+            data-ctx-item="true"
+            onClick={() => {
+              onFitPlan();
+              onClose();
+            }}
+            className="group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-semibold text-[#FAF6F0] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="h-6 w-6 rounded-lg bg-[#C6FF1A]/15 border border-[#C6FF1A]/35 text-[#C6FF1A] group-hover:bg-[#C6FF1A] group-hover:text-[#0A192F] flex items-center justify-center transition-colors shrink-0">
+                <Maximize2 className="h-3.5 w-3.5" />
+              </span>
+              <span>{t.studio.ctxFitPlan}</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            data-ctx-item="true"
+            onClick={() => {
+              onToggleMasterPower();
+              onClose();
+            }}
+            className={
+              masterPower
+                ? 'group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-bold text-[#FF6B86] hover:bg-[#FF224C]/16 hover:text-[#FF224C] transition-all focus:outline-none focus:bg-[#FF224C]/16 focus:text-[#FF224C]'
+                : 'group w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-start text-xs font-bold text-[#C6FF1A] hover:bg-[#C6FF1A]/15 hover:text-[#C6FF1A] transition-all focus:outline-none focus:bg-[#C6FF1A]/15 focus:text-[#C6FF1A]'
+            }
+          >
+            <span className="flex items-center gap-2.5">
+              <span
+                className={
+                  masterPower
+                    ? 'h-6 w-6 rounded-lg bg-[#FF224C]/15 border border-[#FF224C]/35 text-[#FF224C] group-hover:bg-[#FF224C] group-hover:text-white flex items-center justify-center transition-colors shrink-0'
+                    : 'h-6 w-6 rounded-lg bg-[#C6FF1A]/15 border border-[#C6FF1A]/35 text-[#C6FF1A] group-hover:bg-[#C6FF1A] group-hover:text-[#0A192F] flex items-center justify-center transition-colors shrink-0'
+                }
+              >
+                <Power className="h-3.5 w-3.5" />
+              </span>
+              <span>
+                {masterPower
+                  ? t.studio.ctxTurnProjectOff
+                  : t.studio.ctxTurnProjectOn}
+              </span>
+            </span>
+          </button>
+        </div>
+      )}
     </motion.div>
   );
 }

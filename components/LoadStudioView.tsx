@@ -511,7 +511,7 @@ export default function LoadStudioView({
                 ? { opacity: 0, transition: { duration: 0.12 } }
                 : { opacity: 0, x: -24, transition: { duration: 0.28, ease: STUDIO_EASE_FOLD } }
             }
-            className="pointer-events-none absolute top-13 bottom-11 left-3 z-20 flex flex-col items-start gap-2 max-w-[calc(100vw-1.5rem)]"
+            className="pointer-events-none absolute top-13 bottom-3 left-3 z-20 flex flex-col items-start gap-2 max-w-[calc(100vw-1.5rem)]"
           >
             {/* Primary Actions Strip */}
             <div className="pointer-events-auto flex items-center gap-2">
@@ -1268,7 +1268,7 @@ export default function LoadStudioView({
                 ? { opacity: 0, transition: { duration: 0.12 } }
                 : { opacity: 0, x: 24, transition: { duration: 0.28, ease: STUDIO_EASE_FOLD } }
             }
-            className="pointer-events-none absolute top-13 bottom-11 right-3 z-20 flex flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)]"
+            className="pointer-events-none absolute top-13 bottom-3 right-3 z-20 flex flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)]"
           >
             {/* 4A. Facility & Roof Profile Header (Smooth Height Collapse & Card Deal) */}
             <div className="pointer-events-auto flex flex-col items-end">

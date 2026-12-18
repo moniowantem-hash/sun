@@ -1,39 +1,5 @@
 import type { Metadata } from 'next';
-import {
-  Plus_Jakarta_Sans,
-  JetBrains_Mono,
-  Aref_Ruqaa,
-  Playfair_Display,
-} from 'next/font/google';
 import './globals.css';
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-en',
-  display: 'swap',
-});
-
-const playfairDisplay = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-serif',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-mono',
-  display: 'swap',
-});
-
-const arefRuqaa = Aref_Ruqaa({
-  subsets: ['arabic'],
-  weight: ['400', '700'],
-  variable: '--font-ar-ruqah',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'SunCell — Smart Solar Energy Platform',
@@ -63,7 +29,6 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${playfairDisplay.variable} ${jetbrainsMono.variable} ${arefRuqaa.variable}`}
     >
       <body className="min-h-screen antialiased" suppressHydrationWarning>
         {children}

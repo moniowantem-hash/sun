@@ -8,8 +8,6 @@ import {
   Copy,
   Eye,
   EyeOff,
-  Layers,
-  Lock,
   Magnet,
   Maximize2,
   MousePointer2,
@@ -18,13 +16,9 @@ import {
   Ruler,
   SlidersHorizontal,
   SquarePen,
-  Terminal,
   Trash2,
   Undo2,
-  Unlock,
   X,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
 import {
   ApplianceCatalogItem,
@@ -68,16 +62,9 @@ import {
   WallOpeningNodeSvg,
 } from './ArchitecturalElements2D';
 import CadContextMenu, { CadContextTarget } from './CadContextMenu';
-import {
-  CadPresetRoomDropdown,
-  CadWorkspaceDropdown,
-  WorkspaceOptionItem,
-} from './CadToolbarDropdowns';
-import MasterPowerDial from './MasterPowerDial';
 import QuantityPill from './QuantityPill';
 import {
   getCardDealAnimate,
-  getCardDealExit,
   getCardDealInitial,
   getHeaderRevealProps,
   STUDIO_EASE_FOLD,
@@ -204,11 +191,6 @@ type DragAction =
       currYM: number;
     };
 
-type WorkspacePreset =
-  | 'AutoCAD Solar Workspace v2.6'
-  | 'PV Schematic & Feeders'
-  | 'Architectural CAD Plan';
-
 type LayerKey =
   | 'walls'
   | 'doors'
@@ -231,39 +213,6 @@ const DEFAULT_LAYERS: CadLayerState = {
   appliances: { visible: true, locked: false },
   grid: { visible: true, locked: false },
 };
-
-const PRESET_ROOM_TEMPLATES: {
-  labelEn: string;
-  labelAr: string;
-  roomType: RoomNode['roomType'];
-  w: number;
-  h: number;
-}[] = [
-  { labelEn: 'Guest Room', labelAr: 'غرفة ضيوف', roomType: 'bedroom', w: 4.5, h: 4.0 },
-  { labelEn: 'Hallway', labelAr: 'الممر الرئيسي', roomType: 'hall', w: 5.0, h: 2.5 },
-  { labelEn: 'Home Office', labelAr: 'مكتب منزلي', roomType: 'office', w: 4.0, h: 3.5 },
-  { labelEn: 'Storage / Pump', labelAr: 'مستودع / مضخة', roomType: 'shop', w: 3.5, h: 3.0 },
-];
-
-const WORKSPACE_OPTIONS: readonly WorkspaceOptionItem[] = [
-  {
-    value: 'AutoCAD Solar Workspace v2.6',
-    label: 'AutoCAD Solar Workspace v2.6',
-  },
-  {
-    value: 'PV Schematic & Feeders',
-    label: 'PV Schematic & Feeders',
-  },
-  {
-    value: 'Architectural CAD Plan',
-    label: 'Architectural CAD Plan',
-  },
-  {
-    value: 'FIT_RESET',
-    label: 'Reset & Fit Extents',
-    isReset: true,
-  },
-];
 
 function getShortCadTag(catalogId: string): string {
   switch (catalogId) {
@@ -358,19 +307,13 @@ export default function CadFloorPlanCanvas({
   const prefersReducedMotion = useReducedMotion();
 
   const [tool, setTool] = useState<'select' | 'draw'>('select');
-  const [workspacePreset, setWorkspacePreset] = useState<WorkspacePreset>(
-    'AutoCAD Solar Workspace v2.6'
-  );
   const [snapEnabled, setSnapEnabled] = useState(true);
-  const [orthoEnabled, setOrthoEnabled] = useState(true);
-  const [polarEnabled, setPolarEnabled] = useState(true);
-  const [osnapEnabled, setOsnapEnabled] = useState(true);
-  const [is3DGrid, setIs3DGrid] = useState(false);
+  const [orthoEnabled] = useState(true);
+  const [polarEnabled] = useState(true);
+  const [osnapEnabled] = useState(true);
+  const [is3DGrid] = useState(false);
 
   const [layers, setLayers] = useState<CadLayerState>(DEFAULT_LAYERS);
-  const [layersMenuOpen, setLayersMenuOpen] = useState(false);
-  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
-  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [inspectorMinimized, setInspectorMinimized] = useState(false);
 
   const [zoom, setZoom] = useState(0.87);
@@ -386,10 +329,6 @@ export default function CadFloorPlanCanvas({
     inside: boolean;
   }>({ x: 0, y: 0, inside: false });
 
-  const [commandLog, setCommandLog] = useState<string>(
-    '_SUNCELL_CALC_LOADS ... Ready'
-  );
-  const [commandInput, setCommandInput] = useState('');
   const [dragAction, setDragAction] = useState<DragAction>({ type: 'none' });
   const [dropHoverRoomId, setDropHoverRoomId] = useState<string | null>(null);
   const [archSnapPreview, setArchSnapPreview] = useState<{
@@ -402,7 +341,6 @@ export default function CadFloorPlanCanvas({
   const zoomRef = useRef(zoom);
   const panRef = useRef(pan);
   const hasAutoFittedRef = useRef(false);
-  const prevMasterPowerRef = useRef(masterPower);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
   const pinchStateRef = useRef<{
@@ -421,19 +359,6 @@ export default function CadFloorPlanCanvas({
   useEffect(() => {
     panRef.current = pan;
   }, [pan]);
-
-  useEffect(() => {
-    if (prevMasterPowerRef.current !== masterPower) {
-      prevMasterPowerRef.current = masterPower;
-      queueMicrotask(() => {
-        setCommandLog(
-          masterPower
-            ? '_MASTER_POWER ON -> Sequential bus & load restoration'
-            : '_MASTER_POWER OFF -> House loads disconnected (0 W)'
-        );
-      });
-    }
-  }, [masterPower]);
 
   const snapVal = useCallback(
     (v: number) => (snapEnabled ? Math.round(v * 2) / 2 : Number(v.toFixed(2))),
@@ -463,7 +388,7 @@ export default function CadFloorPlanCanvas({
     const padLeft = zenMode || !isDesktop ? 48 : leftDockExpanded ? 344 : 84;
     const padRight = zenMode || !isDesktop ? 48 : rightDockExpanded ? 332 : 84;
     const padTop = 76;
-    const padBottom = 68;
+    const padBottom = 24;
 
     const availW = Math.max(220, rect.width - padLeft - padRight);
     const availH = Math.max(220, rect.height - padTop - padBottom);
@@ -546,13 +471,10 @@ export default function CadFloorPlanCanvas({
       } else if (e.key === 'Tab' && !isTypingTarget(e.target)) {
         e.preventDefault();
         onToggleZenMode();
-        setCommandLog('_FOCUSMODE toggled');
       } else if (e.key === 'Escape') {
         setTool('select');
-        setLayersMenuOpen(false);
         setArchSnapPreview(null);
         onCancelPlacingArch();
-        setCommandLog('_CANCEL *Cancel*');
       }
     };
 
@@ -569,43 +491,6 @@ export default function CadFloorPlanCanvas({
       window.removeEventListener('keyup', onKeyUp);
     };
   }, [onToggleZenMode, onCancelPlacingArch]);
-
-  const zoomAtCenter = (factor: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    const prevZoom = zoom;
-    const nextZoom = Math.max(
-      MIN_ZOOM,
-      Math.min(MAX_ZOOM, Number((prevZoom * factor).toFixed(2)))
-    );
-    const worldX = (cx - pan.x) / prevZoom;
-    const worldY = (cy - pan.y) / prevZoom;
-    setZoom(nextZoom);
-    setPan({
-      x: cx - worldX * nextZoom,
-      y: cy - worldY * nextZoom,
-    });
-    setCommandLog(`_ZOOM ${Math.round(nextZoom * 100)}%`);
-  };
-
-  const resetZoom100 = () => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    const worldX = (cx - pan.x) / zoom;
-    const worldY = (cy - pan.y) / zoom;
-    setZoom(1);
-    setPan({
-      x: cx - worldX,
-      y: cy - worldY,
-    });
-    setCommandLog('_ZOOM 100%');
-  };
 
   const clientToMeters = useCallback(
     (clientX: number, clientY: number, snap = true) => {
@@ -624,44 +509,11 @@ export default function CadFloorPlanCanvas({
     [pan.x, pan.y, snapVal, zoom]
   );
 
-  const handleWorkspaceChange = (preset: string) => {
-    if (preset === 'FIT_RESET') {
-      setLayers(DEFAULT_LAYERS);
-      setWorkspacePreset('AutoCAD Solar Workspace v2.6');
-      fitFloorPlanToScreen();
-      setCommandLog('_WORKSPACE_RESET ... Fit Extents');
-      return;
-    }
-
-    const chosen = preset as WorkspacePreset;
-    setWorkspacePreset(chosen);
-    if (chosen === 'PV Schematic & Feeders') {
-      setLayers({
-        ...DEFAULT_LAYERS,
-        dimensions: { visible: false, locked: false },
-        balconies: { visible: true, locked: false },
-      });
-      setCommandLog('_WORKSPACE PV_SCHEMATIC active');
-    } else if (chosen === 'Architectural CAD Plan') {
-      setLayers({
-        ...DEFAULT_LAYERS,
-        feeders: { visible: false, locked: false },
-      });
-      setCommandLog('_WORKSPACE ARCHITECTURAL_CAD active');
-    } else {
-      setLayers(DEFAULT_LAYERS);
-      setCommandLog('_SUNCELL_CALC_LOADS ... Ready');
-    }
-  };
-
   const commitArchPlacement = (
     item: ArchitecturalCatalogItem,
     snap: WallSnapResult
   ): boolean => {
     if (!snap.hasTargetWall || !snap.valid || !snap.roomId || !snap.wall || snap.offsetM === undefined) {
-      setCommandLog(
-        `_ARCH_WARN ${lang === 'ar' ? snap.reasonAr ?? 'موضع غير صالح' : snap.reasonEn ?? 'Invalid wall placement'}`
-      );
       return false;
     }
 
@@ -684,7 +536,6 @@ export default function CadFloorPlanCanvas({
       };
       onAddBalcony(bal);
       setInspectorMinimized(false);
-      setCommandLog(`_INSERT_BALCONY ${item.nameEn} (${bal.widthM.toFixed(1)}×${bal.depthM.toFixed(1)}m)`);
       return true;
     }
 
@@ -707,50 +558,7 @@ export default function CadFloorPlanCanvas({
     };
     onAddOpening(op);
     setInspectorMinimized(false);
-    setCommandLog(`_INSERT_${op.kind.toUpperCase()} ${item.nameEn} (${Math.round(op.widthM * 100)}cm)`);
     return true;
-  };
-
-  const handleCommandSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const raw = commandInput.trim().toUpperCase();
-    if (!raw) return;
-
-    if (raw === 'FIT' || raw === 'ZE' || raw === 'Z E') {
-      fitFloorPlanToScreen();
-      setCommandLog('_ZOOM EXTENTS executed');
-    } else if (raw === 'ROOM' || raw === 'REC' || raw === 'DRAW') {
-      setTool('draw');
-      setCommandLog('_RECTANG Specify first corner point');
-    } else if (raw === 'SELECT' || raw === 'ESC') {
-      setTool('select');
-      onCancelPlacingArch();
-      setCommandLog('_SELECT Ready');
-    } else if (raw === 'FOCUS' || raw === 'ZEN') {
-      onToggleZenMode();
-      setCommandLog('_FOCUSMODE toggled');
-    } else if (raw === 'SNAP') {
-      setSnapEnabled((s) => !s);
-      setCommandLog(`_SNAP ${!snapEnabled ? 'ON' : 'OFF'}`);
-    } else if (raw === 'ORTHO') {
-      setOrthoEnabled((o) => !o);
-      setCommandLog(`_ORTHO ${!orthoEnabled ? 'ON' : 'OFF'}`);
-    } else if (raw === 'GRID') {
-      setLayers((l) => ({ ...l, grid: { ...l.grid, visible: !l.grid.visible } }));
-      setCommandLog(`_GRID ${!layers.grid.visible ? 'ON' : 'OFF'}`);
-    } else if (raw === 'UNDO' && canUndo) {
-      onUndo();
-      setCommandLog('_U Undo last action');
-    } else if (raw === 'REDO' && canRedo) {
-      onRedo();
-      setCommandLog('_REDO Redo action');
-    } else if (raw === '3D') {
-      setIs3DGrid((v) => !v);
-      setCommandLog(`_3DORBIT_GRID ${!is3DGrid ? 'ON' : 'OFF'}`);
-    } else {
-      setCommandLog(`Command: ${raw} -> _SUNCELL_CALC_LOADS Ready`);
-    }
-    setCommandInput('');
   };
 
   const clearLongPress = useCallback(() => {
@@ -862,11 +670,6 @@ export default function CadFloorPlanCanvas({
     onAddRoomWithGeometry(newRoom);
     setTool('select');
     setInspectorMinimized(false);
-    setCommandLog(
-      `_SMART_ROOM ${preset.nameEn} (${newRoom.widthM}×${newRoom.heightM}m · ${newRoom.appliances.length} loads${
-        origin.shifted ? ' · auto-spaced' : ''
-      })`
-    );
   };
 
   const handleDuplicateRoom = (roomId: string) => {
@@ -896,13 +699,11 @@ export default function CadFloorPlanCanvas({
     };
     onAddRoomWithGeometry(clonedRoom);
     setInspectorMinimized(false);
-    setCommandLog(`_COPY_ROOM ${src.nameEn} -> ${origin.xM.toFixed(1)}m, ${origin.yM.toFixed(1)}m`);
   };
 
   const handlePointerDownCanvas = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button === 2) return;
     setContextTarget(null);
-    setLayersMenuOpen(false);
     const svg = svgRef.current;
     const rect = svg?.getBoundingClientRect();
     const sx = rect ? e.clientX - rect.left : e.clientX;
@@ -917,7 +718,6 @@ export default function CadFloorPlanCanvas({
         origPanX: pan.x,
         origPanY: pan.y,
       });
-      setCommandLog('_PAN Dragging viewport...');
       return;
     }
 
@@ -949,7 +749,6 @@ export default function CadFloorPlanCanvas({
         currXM: pt.x,
         currYM: pt.y,
       });
-      setCommandLog(`_RECTANG First corner: ${pt.x.toFixed(1)}m, ${pt.y.toFixed(1)}m`);
     } else {
       onSelectAppliance(null, null);
       onSelectOpening(null);
@@ -1193,10 +992,7 @@ export default function CadFloorPlanCanvas({
         });
         setTool('select');
         setInspectorMinimized(false);
-        setCommandLog(`_RECTANG Created Room (${widthM.toFixed(1)}m × ${heightM.toFixed(1)}m)`);
       }
-    } else if (dragAction.type === 'move-room' || dragAction.type === 'resize-room') {
-      setCommandLog('_SUNCELL_CALC_LOADS ... Geometry updated');
     }
     setDragAction({ type: 'none' });
   };
@@ -1327,11 +1123,6 @@ export default function CadFloorPlanCanvas({
     onSelectRoom(targetRoom.id);
     onAddApplianceAt(targetRoom.id, item, xRel, yRel);
     setInspectorMinimized(false);
-    setCommandLog(
-      `_INSERT ${item.nameEn} (${item.runWatts}W) -> ${
-        lang === 'ar' ? targetRoom.nameAr : targetRoom.nameEn
-      }`
-    );
   };
 
   const handleDragOverCanvas = (e: React.DragEvent<SVGSVGElement>) => {
@@ -1360,26 +1151,6 @@ export default function CadFloorPlanCanvas({
         rawPt.y <= r.yM + r.heightM
     );
     setDropHoverRoomId(hovered?.id ?? null);
-  };
-
-  const handleAddPresetRoom = (tplIdx: number) => {
-    const tpl = PRESET_ROOM_TEMPLATES[tplIdx];
-    if (!tpl) return;
-    const offset = (rooms.length % 4) * 0.8;
-    onAddRoomWithGeometry({
-      id: `room-${Date.now()}`,
-      nameEn: tpl.labelEn,
-      nameAr: tpl.labelAr,
-      roomType: tpl.roomType,
-      xM: 6.5 + offset,
-      yM: 5.5 + (offset % 1.5),
-      widthM: tpl.w,
-      heightM: tpl.h,
-      doorWall: 'left',
-      appliances: [],
-    });
-    setInspectorMinimized(false);
-    setCommandLog(`_INSERT_ROOM ${tpl.labelEn} (${tpl.w}×${tpl.h}m)`);
   };
 
   const activeRoom = selectedRoomId
@@ -1492,57 +1263,6 @@ export default function CadFloorPlanCanvas({
     : dragAction.type === 'pan'
     ? 'cursor-grabbing'
     : 'cursor-default';
-
-  const statusChips = [
-    {
-      id: 'SNAP',
-      active: snapEnabled,
-      onClick: () => {
-        setSnapEnabled((s) => !s);
-        setCommandLog(`_SNAP ${!snapEnabled ? 'ON' : 'OFF'}`);
-      },
-    },
-    {
-      id: 'GRID',
-      active: layers.grid.visible,
-      onClick: () => {
-        setLayers((l) => ({ ...l, grid: { ...l.grid, visible: !l.grid.visible } }));
-        setCommandLog(`_GRID ${!layers.grid.visible ? 'ON' : 'OFF'}`);
-      },
-    },
-    {
-      id: 'ORTHO',
-      active: orthoEnabled,
-      onClick: () => {
-        setOrthoEnabled((o) => !o);
-        setCommandLog(`_ORTHO ${!orthoEnabled ? 'ON' : 'OFF'}`);
-      },
-    },
-    {
-      id: 'POLAR',
-      active: polarEnabled,
-      onClick: () => {
-        setPolarEnabled((p) => !p);
-        setCommandLog(`_POLAR ${!polarEnabled ? 'ON' : 'OFF'}`);
-      },
-    },
-    {
-      id: 'OSNAP',
-      active: osnapEnabled,
-      onClick: () => {
-        setOsnapEnabled((o) => !o);
-        setCommandLog(`_OSNAP ${!osnapEnabled ? 'ON' : 'OFF'}`);
-      },
-    },
-    {
-      id: '3D',
-      active: is3DGrid,
-      onClick: () => {
-        setIs3DGrid((v) => !v);
-        setCommandLog(`_3D_GRID ${!is3DGrid ? 'ON' : 'OFF'}`);
-      },
-    },
-  ];
 
   return (
     <div
@@ -1882,7 +1602,6 @@ export default function CadFloorPlanCanvas({
                     if (!layers.balconies.locked) {
                       setDragAction({ type: 'move-balcony', balconyId: bal.id });
                     }
-                    setCommandLog(`_SELECT_BALCONY ${bal.nameEn}`);
                   }}
                   onStartResize={(e) => {
                     if (layers.balconies.locked) return;
@@ -1981,11 +1700,6 @@ export default function CadFloorPlanCanvas({
                         origY: room.yM,
                       });
                     }
-                    setCommandLog(
-                      `_MOVE Selected: ${
-                        lang === 'ar' ? room.nameAr : room.nameEn
-                      }`
-                    );
                   }}
                 />
 
@@ -2223,9 +1937,6 @@ export default function CadFloorPlanCanvas({
                             roomId: room.id,
                             instanceId: app.instanceId,
                           });
-                          setCommandLog(
-                            `_SELECT_BLOCK ${app.nameEn} (${app.runWatts}W)`
-                          );
                         }}
                       >
                         <title>{hoverInfo}</title>
@@ -2404,7 +2115,6 @@ export default function CadFloorPlanCanvas({
                   if (!locked) {
                     setDragAction({ type: 'move-opening', openingId: op.id });
                   }
-                  setCommandLog(`_SELECT_${op.kind.toUpperCase()} ${op.subtype}`);
                 }}
               />
             );
@@ -2480,354 +2190,203 @@ export default function CadFloorPlanCanvas({
         )}
       </svg>
 
-      {/* 2. TOP AUTOCAD WORKSTATION DRAFTING TOOLBAR */}
-      <div className="pointer-events-auto absolute top-0 inset-x-0 z-30 bg-[var(--cad-toolbar-bg)] backdrop-blur-md border-b border-[var(--cad-border)] px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto cad-scrollbar">
-        {/* Top-Left: AutoCAD Solar Workspace v2.6 Selector */}
-        <div className="flex items-center gap-2 shrink-0">
-          <CadWorkspaceDropdown
-            open={workspaceMenuOpen}
-            onOpenChange={(next) => {
-              setWorkspaceMenuOpen(next);
-              if (next) {
-                setPresetMenuOpen(false);
-                setLayersMenuOpen(false);
-              }
-            }}
-            value={workspacePreset}
-            options={WORKSPACE_OPTIONS}
-            ariaLabel={t.studio.cadWorkspaceTitle}
-            lang={lang}
-            onSelect={handleWorkspaceChange}
-          />
-        </div>
-
-        {/* Center: CAD Drafting Tools */}
+      {/* 2. TOP SUNCELL CAD SECONDARY DRAFTING TOOLBAR */}
+      <div
+        dir={lang === 'ar' ? 'rtl' : 'ltr'}
+        className="pointer-events-auto absolute top-0 inset-x-0 z-30 h-12 bg-[var(--cad-toolbar-bg)]/95 backdrop-blur-xl border-b border-[var(--cad-border)] shadow-[0_8px_24px_-16px_rgba(10,25,47,0.16)] dark:shadow-[0_10px_28px_-16px_rgba(0,0,0,0.65)] px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 overflow-x-auto cad-scrollbar"
+      >
         {zenMode ? (
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onToggleZenMode}
-              className="rounded-md bg-[var(--suncell-lime)] text-[var(--suncell-navy-deep)] px-3 py-1 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shadow-sm"
-            >
-              <Eye className="h-3.5 w-3.5" />
-              <span>{t.studio.cadExitZen}</span>
-            </button>
-            <button
-              type="button"
-              onClick={fitFloorPlanToScreen}
-              className="rounded-md bg-[var(--cad-toolbar-chip-bg)] border border-[var(--cad-border)] px-3 py-1 text-xs font-semibold text-[#0369A1] dark:text-[#38BDF8] flex items-center gap-1 whitespace-nowrap"
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-              <span>{t.studio.cadFitScreen}</span>
-            </button>
+          <div className="w-full flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onToggleZenMode}
+                className="h-8 rounded-xl bg-[#0A192F] text-[#C6FF1A] dark:bg-[#C6FF1A] dark:text-[#0A192F] px-3.5 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shadow-sm transition-all hover:opacity-92"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>{t.studio.cadExitZen}</span>
+              </button>
+              <button
+                type="button"
+                onClick={fitFloorPlanToScreen}
+                className="h-8 rounded-xl bg-[#FFFDF7] dark:bg-[#081529] border border-[#E6DEC8] dark:border-[#1E3A5F] px-3 text-xs font-semibold text-[#0A192F] dark:text-[#FAF6F0] hover:border-[#FFB000]/65 flex items-center gap-1.5 whitespace-nowrap transition-colors"
+              >
+                <Maximize2 className="h-3.5 w-3.5 text-[#0369A1] dark:text-[#38BDF8]" />
+                <span>{t.studio.cadFitScreen}</span>
+              </button>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-2 rounded-xl bg-[#FFFDF7]/90 dark:bg-[#07152B]/95 border border-[#E6DEC8] dark:border-[#1E3A5F] px-3 h-8 font-mono-num text-[10.5px] whitespace-nowrap shrink-0">
+              <span className="text-[#4B5A73] dark:text-slate-400">
+                X <strong className="text-[#0A192F] dark:text-[#FAF6F0]">{cursorMeters.x.toFixed(1)}m</strong>
+              </span>
+              <span className="h-3 w-px bg-[#E6DEC8] dark:bg-[#1E3A5F]" />
+              <span className="text-[#4B5A73] dark:text-slate-400">
+                Y <strong className="text-[#0A192F] dark:text-[#FAF6F0]">{cursorMeters.y.toFixed(1)}m</strong>
+              </span>
+              <span className="h-3 w-px bg-[#E6DEC8] dark:bg-[#1E3A5F]" />
+              <span className="font-bold text-[#0A192F] dark:text-[#C6FF1A]">
+                {Math.round(zoom * 100)}%
+              </span>
+            </div>
           </div>
         ) : (
-          <div
-            dir={lang === 'ar' ? 'rtl' : 'ltr'}
-            className="flex items-center gap-1.5 shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setTool('select');
-                setCommandLog('_SELECT Ready');
-              }}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
-                tool === 'select'
-                  ? 'bg-[var(--cad-toolbar-active-bg)] text-[var(--cad-toolbar-active-ink)] shadow-sm'
-                  : 'bg-[var(--cad-toolbar-chip-bg)] text-[var(--cad-ink)] border border-[var(--cad-border)] hover:border-[#0369A1]/50 dark:hover:border-[#38BDF8]/50'
-              }`}
-            >
-              <MousePointer2 className="h-3.5 w-3.5" />
-              <span>{t.studio.cadSelectTool}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setTool('draw');
-                setCommandLog('_RECTANG Specify first corner point');
-              }}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
-                tool === 'draw'
-                  ? 'bg-[var(--suncell-watermelon)] text-white shadow-sm'
-                  : 'bg-[var(--cad-toolbar-chip-bg)] text-[var(--cad-ink)] border border-[var(--cad-border)] hover:border-[var(--suncell-watermelon)]/60'
-              }`}
-            >
-              <SquarePen className="h-3.5 w-3.5" />
-              <span>{t.studio.cadDrawRoom}</span>
-            </button>
-
-            <CadPresetRoomDropdown
-              open={presetMenuOpen}
-              onOpenChange={(next) => {
-                setPresetMenuOpen(next);
-                if (next) {
-                  setWorkspaceMenuOpen(false);
-                  setLayersMenuOpen(false);
-                }
-              }}
-              label={t.studio.cadPresetRooms}
-              templates={PRESET_ROOM_TEMPLATES}
-              lang={lang}
-              onSelectTemplate={handleAddPresetRoom}
-            />
-
-            <div className="h-4 w-px bg-[var(--cad-border-strong)] mx-0.5 shrink-0" />
-
-            <button
-              type="button"
-              onClick={() => setSnapEnabled((s) => !s)}
-              className={`rounded-md px-2 py-1 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 border ${
-                snapEnabled
-                  ? 'bg-[#0369A1]/12 text-[#0369A1] border-[#0369A1]/40 dark:bg-[#38BDF8]/15 dark:text-[#38BDF8] dark:border-[#38BDF8]/50'
-                  : 'bg-[var(--cad-toolbar-chip-bg)] text-[var(--cad-ink-muted)] border-[var(--cad-border)]'
-              }`}
-            >
-              <Magnet className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">{t.studio.cadSnapGrid}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setLayers((l) => ({
-                  ...l,
-                  dimensions: { ...l.dimensions, visible: !l.dimensions.visible },
-                }))
-              }
-              className={`rounded-md px-2 py-1 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 border ${
-                layers.dimensions.visible
-                  ? 'bg-[#FFB000]/18 text-[#9A5B00] border-[#FFB000]/55 dark:text-[#FFB000] dark:border-[#FFB000]/50'
-                  : 'bg-[var(--cad-toolbar-chip-bg)] text-[var(--cad-ink-muted)] border-[var(--cad-border)]'
-              }`}
-            >
-              <Ruler className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">{t.studio.cadDimensions}</span>
-            </button>
-
-            {/* Layers Manager Toggle */}
-            <div className="relative shrink-0">
+          <>
+            {/* Zone 1: Primary Drawing Tools (Highest Visual Emphasis) */}
+            <div className="flex items-center gap-1 rounded-xl bg-[#F4EDE0]/90 dark:bg-[#07152B]/95 border border-[#E6DEC8] dark:border-[#1E3A5F] p-0.5 shadow-inner shrink-0">
               <button
                 type="button"
-                onClick={() =>
-                  setLayersMenuOpen((v) => {
-                    const next = !v;
-                    if (next) {
-                      setWorkspaceMenuOpen(false);
-                      setPresetMenuOpen(false);
-                    }
-                    return next;
-                  })
-                }
-                className={`rounded-md px-2 py-1 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap border ${
-                  layersMenuOpen
-                    ? 'bg-[var(--suncell-navy-deep)] text-[var(--suncell-lime)] border-[var(--suncell-navy-deep)] dark:bg-[var(--suncell-lime)] dark:text-[var(--suncell-navy-deep)] dark:border-[var(--suncell-lime)]'
-                    : 'bg-[var(--cad-toolbar-chip-bg)] text-[var(--cad-ink)] border-[var(--cad-border)] hover:border-[#0369A1]/50 dark:hover:border-[#38BDF8]/50'
+                onClick={() => setTool('select')}
+                className={`h-7 rounded-lg px-3 text-[11.5px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 border transition-all duration-150 ${
+                  tool === 'select'
+                    ? 'bg-[#0A192F] text-[#C6FF1A] border-[#0A192F] shadow-[0_4px_12px_-4px_rgba(10,25,47,0.45)] dark:bg-[#C6FF1A] dark:text-[#0A192F] dark:border-[#C6FF1A]'
+                    : 'bg-transparent text-[#0A192F]/80 border-transparent hover:bg-[#FFFDF7] hover:text-[#0A192F] dark:text-slate-200 dark:hover:bg-[#0D2240]'
                 }`}
               >
-                <Layers className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">{t.studio.cadLayers}</span>
+                <MousePointer2 className="h-3.5 w-3.5 shrink-0" />
+                <span>{t.studio.cadSelectTool}</span>
               </button>
 
-              <AnimatePresence initial={false}>
-                {layersMenuOpen && (
-                  <motion.div
-                    key="cad-layers-popover"
-                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                    style={{ transformOrigin: lang === 'ar' ? 'top right' : 'top left' }}
-                    initial={
-                      prefersReducedMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, y: -6, scale: 0.94, clipPath: 'inset(0% 0% 85% 0% round 8px)' }
-                    }
-                    animate={
-                      prefersReducedMotion
-                        ? { opacity: 1, transition: { duration: 0.14 } }
-                        : {
-                            opacity: 1,
-                            y: 0,
-                            scale: 1,
-                            clipPath: 'inset(0% 0% 0% 0% round 8px)',
-                            transition: { duration: 0.36, ease: STUDIO_EASE_OUT },
-                          }
-                    }
-                    exit={
-                      prefersReducedMotion
-                        ? { opacity: 0, transition: { duration: 0.1 } }
-                        : {
-                            opacity: 0,
-                            y: -4,
-                            scale: 0.95,
-                            clipPath: 'inset(0% 0% 85% 0% round 8px)',
-                            transition: { duration: 0.22, ease: STUDIO_EASE_FOLD },
-                          }
-                    }
-                    className="absolute top-9 start-0 w-64 rounded-lg bg-[var(--cad-panel-solid)] border border-[var(--cad-border)] shadow-2xl p-2 space-y-1 z-50 overflow-hidden"
-                  >
-                    {(
-                      [
-                        ['walls', t.studio.layerWalls, '#38BDF8'],
-                        ['doors', t.studio.layerDoors, '#F59E0B'],
-                        ['windows', t.studio.layerWindows, '#0EA5E9'],
-                        ['balconies', t.studio.layerBalconies, '#10B981'],
-                        ['dimensions', t.studio.layerDimensions, '#FFB000'],
-                        ['feeders', t.studio.layerFeeders, '#D4F128'],
-                        ['appliances', t.studio.layerAppliances, '#FF224C'],
-                        ['grid', t.studio.layerGrid, '#94A3B8'],
-                      ] as [LayerKey, string, string][]
-                    ).map(([key, label, swatch], idx) => (
-                      <motion.div
-                        key={key}
-                        initial={getCardDealInitial(prefersReducedMotion)}
-                        animate={getCardDealAnimate(idx, prefersReducedMotion, 0.06, 0.042)}
-                        exit={getCardDealExit(prefersReducedMotion)}
-                        className="w-full flex items-center justify-between gap-1 rounded px-1.5 py-1 text-[11px] text-[var(--cad-ink)] hover:bg-[var(--cad-subcard-hover)]"
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLayers((prev) => ({
-                              ...prev,
-                              [key]: { ...prev[key], visible: !prev[key].visible },
-                            }))
-                          }
-                          className="flex-1 flex items-center justify-between gap-2 text-start"
-                        >
-                          <span className="flex items-center gap-2 min-w-0">
-                            <span
-                              className="h-2.5 w-2.5 rounded-sm shrink-0"
-                              style={{ backgroundColor: swatch }}
-                            />
-                            <span className="truncate">{label}</span>
-                          </span>
-                          <span
-                            className={`font-mono-num text-[10px] font-bold ${
-                              layers[key].visible
-                                ? 'text-[#0369A1] dark:text-[#38BDF8]'
-                                : 'text-[var(--cad-ink-muted)]'
-                            }`}
-                          >
-                            {layers[key].visible ? 'ON' : 'OFF'}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLayers((prev) => ({
-                              ...prev,
-                              [key]: { ...prev[key], locked: !prev[key].locked },
-                            }))
-                          }
-                          className={`p-1 rounded ${
-                            layers[key].locked
-                              ? 'text-[#FF224C] bg-[#FF224C]/12'
-                              : 'text-[var(--cad-ink-muted)] hover:text-[var(--cad-ink)]'
-                          }`}
-                          aria-label={`Lock ${label}`}
-                          title={layers[key].locked ? 'Unlock layer' : 'Lock layer'}
-                        >
-                          {layers[key].locked ? (
-                            <Lock className="h-3 w-3" />
-                          ) : (
-                            <Unlock className="h-3 w-3" />
-                          )}
-                        </button>
-                      </motion.div>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Undo / Redo */}
-            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
-                onClick={onUndo}
-                disabled={!canUndo}
-                className="rounded-md bg-[var(--cad-toolbar-chip-bg)] border border-[var(--cad-border)] p-1 text-[var(--cad-ink)] disabled:opacity-30 hover:border-[#0369A1]/50 dark:hover:border-[#38BDF8]/50"
-                aria-label={t.studio.cadUndo}
-                title={t.studio.cadUndo}
+                onClick={() => setTool('draw')}
+                className={`h-7 rounded-lg px-3 text-[11.5px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 border transition-all duration-150 ${
+                  tool === 'draw'
+                    ? 'bg-[#FF224C] text-white border-[#FF224C] shadow-[0_4px_14px_-4px_rgba(255,34,76,0.5)]'
+                    : 'bg-transparent text-[#0A192F]/80 border-transparent hover:bg-[#FFFDF7] hover:text-[#0A192F] dark:text-slate-200 dark:hover:bg-[#0D2240]'
+                }`}
               >
-                <Undo2 className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={onRedo}
-                disabled={!canRedo}
-                className="rounded-md bg-[var(--cad-toolbar-chip-bg)] border border-[var(--cad-border)] p-1 text-[var(--cad-ink)] disabled:opacity-30 hover:border-[#0369A1]/50 dark:hover:border-[#38BDF8]/50"
-                aria-label={t.studio.cadRedo}
-                title={t.studio.cadRedo}
-              >
-                <Redo2 className="h-3.5 w-3.5" />
+                <SquarePen className="h-3.5 w-3.5 shrink-0" />
+                <span>{t.studio.cadDrawRoom}</span>
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                onToggleZenMode();
-                setCommandLog('_FOCUSMODE toggled');
-              }}
-              className="rounded-md bg-[var(--cad-toolbar-chip-bg)] hover:bg-[var(--suncell-watermelon)]/12 border border-[var(--cad-border)] hover:border-[var(--suncell-watermelon)]/60 px-2.5 py-1 text-[11px] font-semibold text-[var(--cad-ink)] flex items-center gap-1 whitespace-nowrap shrink-0"
-              title={`${t.studio.cadZenMode} (Tab)`}
-            >
-              <EyeOff className="h-3.5 w-3.5 text-[var(--suncell-watermelon)]" />
-              <span>{t.studio.cadZenMode}</span>
-            </button>
-          </div>
+            {/* Zone 2: Secondary Drafting Utilities & History */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Precision Assists: Snap & Dimensions */}
+              <div className="flex items-center gap-0.5 rounded-xl bg-[#FFFDF7]/90 dark:bg-[#081529]/90 border border-[#E6DEC8] dark:border-[#1E3A5F] p-0.5 shadow-xs shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSnapEnabled((s) => !s)}
+                  title={t.studio.cadSnapGrid}
+                  className={`h-7 rounded-lg px-2 sm:px-2.5 text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap border transition-all duration-150 ${
+                    snapEnabled
+                      ? 'bg-[#0A192F]/8 text-[#0A192F] border-[#0A192F]/18 dark:bg-[#C6FF1A]/14 dark:text-[#C6FF1A] dark:border-[#C6FF1A]/35'
+                      : 'bg-transparent text-[#4B5A73] border-transparent hover:bg-[#F4EDE0]/75 hover:text-[#0A192F] dark:text-slate-400 dark:hover:bg-[#0D2240] dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Magnet
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      snapEnabled ? 'text-[#0A192F] dark:text-[#C6FF1A]' : ''
+                    }`}
+                  />
+                  <span className="hidden md:inline">{t.studio.cadSnapGrid}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                      snapEnabled
+                        ? 'bg-[#84CC16] dark:bg-[#C6FF1A]'
+                        : 'bg-[#CBD5E1] dark:bg-slate-600'
+                    }`}
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLayers((l) => ({
+                      ...l,
+                      dimensions: { ...l.dimensions, visible: !l.dimensions.visible },
+                    }))
+                  }
+                  title={t.studio.cadDimensions}
+                  className={`h-7 rounded-lg px-2 sm:px-2.5 text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap border transition-all duration-150 ${
+                    layers.dimensions.visible
+                      ? 'bg-[#FFB000]/14 text-[#8A4F00] border-[#FFB000]/45 dark:bg-[#FFB000]/15 dark:text-[#FFB000] dark:border-[#FFB000]/40'
+                      : 'bg-transparent text-[#4B5A73] border-transparent hover:bg-[#F4EDE0]/75 hover:text-[#0A192F] dark:text-slate-400 dark:hover:bg-[#0D2240] dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Ruler className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden md:inline">{t.studio.cadDimensions}</span>
+                </button>
+              </div>
+
+              {/* History: Undo / Redo */}
+              <div className="flex items-center gap-0.5 rounded-xl bg-[#FFFDF7]/90 dark:bg-[#081529]/90 border border-[#E6DEC8] dark:border-[#1E3A5F] p-0.5 shadow-xs shrink-0">
+                <button
+                  type="button"
+                  onClick={onUndo}
+                  disabled={!canUndo}
+                  className="h-7 w-7 rounded-lg flex items-center justify-center text-[#0A192F] dark:text-slate-200 disabled:opacity-30 disabled:pointer-events-none hover:bg-[#0A192F] hover:text-[#C6FF1A] dark:hover:bg-[#C6FF1A] dark:hover:text-[#0A192F] transition-colors"
+                  aria-label={t.studio.cadUndo}
+                  title={t.studio.cadUndo}
+                >
+                  <Undo2 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onRedo}
+                  disabled={!canRedo}
+                  className="h-7 w-7 rounded-lg flex items-center justify-center text-[#0A192F] dark:text-slate-200 disabled:opacity-30 disabled:pointer-events-none hover:bg-[#0A192F] hover:text-[#C6FF1A] dark:hover:bg-[#C6FF1A] dark:hover:text-[#0A192F] transition-colors"
+                  aria-label={t.studio.cadRedo}
+                  title={t.studio.cadRedo}
+                >
+                  <Redo2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {/* Focus View Toggle */}
+              <button
+                type="button"
+                onClick={onToggleZenMode}
+                className="h-8 rounded-xl bg-[#FFFDF7]/95 dark:bg-[#081529]/95 border border-[#E6DEC8] dark:border-[#1E3A5F] hover:border-[#FFB000]/65 hover:bg-[#F4EDE0]/75 dark:hover:bg-[#0D2240] px-2.5 sm:px-3 text-[11px] font-semibold text-[#0A192F] dark:text-[#FAF6F0] flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-all duration-150"
+                title={`${t.studio.cadZenMode} (Tab)`}
+              >
+                <EyeOff className="h-3.5 w-3.5 text-[#FF224C] shrink-0" />
+                <span className="hidden sm:inline">{t.studio.cadZenMode}</span>
+              </button>
+            </div>
+
+            {/* Zone 3: Workspace Telemetry Readout (Visually Separated Info Bar) */}
+            <div className="hidden sm:flex items-center gap-2 rounded-xl bg-[#FFFDF7]/90 dark:bg-[#07152B]/95 border border-[#E6DEC8] dark:border-[#FFB000]/20 px-2.5 lg:px-3 h-8 font-mono-num text-[10.5px] text-[#4B5A73] dark:text-slate-300 whitespace-nowrap shrink-0 shadow-xs">
+              <span className="flex items-center gap-1">
+                <span className="text-[#0369A1] dark:text-[#38BDF8] font-bold">X</span>
+                <span className="text-[#0A192F] dark:text-[#FAF6F0] font-semibold tabular-nums">
+                  {cursorMeters.x.toFixed(1)}m
+                </span>
+              </span>
+              <span className="h-3 w-px bg-[#E6DEC8] dark:bg-[#1E3A5F]" />
+              <span className="flex items-center gap-1">
+                <span className="text-[#0369A1] dark:text-[#38BDF8] font-bold">Y</span>
+                <span className="text-[#0A192F] dark:text-[#FAF6F0] font-semibold tabular-nums">
+                  {cursorMeters.y.toFixed(1)}m
+                </span>
+              </span>
+              <span className="hidden lg:inline-block h-3 w-px bg-[#E6DEC8] dark:bg-[#1E3A5F]" />
+              <span
+                className={`hidden lg:inline-flex items-center gap-1 font-bold ${
+                  snapEnabled
+                    ? 'text-[#0A192F] dark:text-[#C6FF1A]'
+                    : 'text-[#4B5A73]/60 dark:text-slate-500'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    snapEnabled
+                      ? 'bg-[#84CC16] dark:bg-[#C6FF1A]'
+                      : 'bg-[#CBD5E1] dark:bg-slate-600'
+                  }`}
+                />
+                SNAP
+              </span>
+              <span className="h-3 w-px bg-[#E6DEC8] dark:bg-[#1E3A5F]" />
+              <span className="font-bold text-[#B45309] dark:text-[#FFB000] tabular-nums">
+                {Math.round(zoom * 100)}%
+              </span>
+            </div>
+          </>
         )}
-
-        {/* Top-Right: Live CAD Coordinate Readout & Master Home Power Dial */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden xl:flex items-center gap-1.5 rounded-md bg-[var(--cad-toolbar-chip-bg)] dark:bg-[var(--cad-kpi-dark-bg)] border border-[var(--cad-border)] dark:border-[var(--cad-kpi-dark-border)] px-2.5 py-1 font-mono-num text-[10.5px] text-[#4B5A73] dark:text-slate-300 whitespace-nowrap shrink-0">
-            <span className="text-[#0369A1] dark:text-[#38BDF8] font-semibold">
-              X: {cursorMeters.x.toFixed(1)}m
-            </span>
-            <span className="text-[#D5CBB2] dark:text-slate-600">|</span>
-            <span className="text-[#0369A1] dark:text-[#38BDF8] font-semibold">
-              Y: {cursorMeters.y.toFixed(1)}m
-            </span>
-            <span className="hidden 2xl:inline text-[#D5CBB2] dark:text-slate-600">|</span>
-            <span className="hidden 2xl:inline text-[#B45309] dark:text-[#FFB000] font-semibold">
-              GRID 0.5m
-            </span>
-            <span className="hidden 2xl:inline text-[#D5CBB2] dark:text-slate-600">|</span>
-            <span
-              className={`hidden 2xl:inline ${
-                orthoEnabled
-                  ? 'text-[#0A192F] dark:text-[var(--suncell-lime)] font-bold'
-                  : 'text-[#4B5A73]/60 dark:text-slate-500'
-              }`}
-            >
-              ORTHO
-            </span>
-            <span className="text-[#D5CBB2] dark:text-slate-600">|</span>
-            <span
-              className={
-                snapEnabled
-                  ? 'text-[#0A192F] dark:text-[var(--suncell-lime)] font-bold'
-                  : 'text-[#4B5A73]/60 dark:text-slate-500'
-              }
-            >
-              SNAP
-            </span>
-            <span className="text-[#D5CBB2] dark:text-slate-600">|</span>
-            <span className="font-bold text-[#FF224C] dark:text-white">
-              {Math.round(zoom * 100)}%
-            </span>
-          </div>
-
-          <MasterPowerDial
-            masterPower={masterPower}
-            lang={lang}
-            onLabel={t.studio.masterPowerOn}
-            offLabel={t.studio.masterPowerOff}
-            ariaLabel={t.studio.masterPowerAriaLabel}
-            onToggle={onToggleMasterPower}
-          />
-        </div>
       </div>
 
       {/* Draw Mode / Architectural Placement Mode Banner */}
@@ -2893,7 +2452,7 @@ export default function CadFloorPlanCanvas({
                 ? { opacity: 0, transition: { duration: 0.12 } }
                 : { opacity: 0, y: 14, scale: 0.97, transition: { duration: 0.24, ease: STUDIO_EASE_FOLD } }
             }
-            className="absolute bottom-12 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-1.5rem)] max-w-[540px]"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-1.5rem)] max-w-[540px]"
           >
             <AnimatePresence mode="wait" initial={false}>
               {inspectorMinimized ? (
@@ -3032,7 +2591,6 @@ export default function CadFloorPlanCanvas({
                           type="button"
                           onClick={() => {
                             onDeleteOpening(activeOpening.id);
-                            setCommandLog('_ERASE Deleted architectural opening');
                           }}
                           className="rounded p-1 text-[var(--suncell-watermelon)] hover:bg-[var(--suncell-watermelon)]/15"
                           title={lang === 'ar' ? 'حذف' : 'Delete'}
@@ -3064,7 +2622,6 @@ export default function CadFloorPlanCanvas({
                           type="button"
                           onClick={() => {
                             onDeleteBalcony(activeBalcony.id);
-                            setCommandLog('_ERASE Deleted balcony / veranda');
                           }}
                           className="rounded p-1 text-[var(--suncell-watermelon)] hover:bg-[var(--suncell-watermelon)]/15"
                           title={lang === 'ar' ? 'حذف' : 'Delete'}
@@ -3080,7 +2637,6 @@ export default function CadFloorPlanCanvas({
                         onClick={() => {
                           onDeleteRoom(activeRoom.id);
                           onSelectRoom(null);
-                          setCommandLog('_ERASE Deleted room');
                         }}
                         className="rounded px-2 py-1 text-[11px] font-bold text-[var(--suncell-watermelon)] hover:bg-[var(--suncell-watermelon)]/15 flex items-center gap-1"
                       >
@@ -3701,90 +3257,7 @@ export default function CadFloorPlanCanvas({
         )}
       </AnimatePresence>
 
-      {/* 4. BOTTOM AUTOCAD COMMAND LINE & STATUS BAR */}
-      <div className="pointer-events-auto absolute bottom-0 inset-x-0 z-30 bg-[var(--cad-statusbar-bg)] backdrop-blur-md border-t border-[var(--cad-statusbar-border)] px-3 py-1.5 flex items-center justify-between gap-3 text-[11px] font-mono-num shadow-[0_-8px_24px_-14px_rgba(10,25,47,0.12)] dark:shadow-none">
-        {/* Interactive CAD Command Line */}
-        <form
-          onSubmit={handleCommandSubmit}
-          className="flex items-center gap-2 min-w-0 flex-1"
-        >
-          <Terminal className="h-3.5 w-3.5 text-[#0369A1] dark:text-[#38BDF8] shrink-0" />
-          <span className="text-[#0369A1] dark:text-[#38BDF8] font-bold shrink-0">
-            Command:
-          </span>
-          <span className="text-[#0A192F] dark:text-[var(--suncell-lime)] font-semibold truncate hidden sm:inline">
-            {commandLog}
-          </span>
-          <input
-            type="text"
-            value={commandInput}
-            onChange={(e) => setCommandInput(e.target.value)}
-            placeholder="FIT / ROOM / SNAP / ORTHO / FOCUS..."
-            aria-label="CAD Command Input"
-            className="min-w-[110px] max-w-[240px] flex-1 bg-[#FAF7F0] dark:bg-[#081326] border border-[#D5CBB2] dark:border-[#1E3A5F] rounded px-2 py-0.5 text-[10.5px] text-[#0A192F] dark:text-white placeholder:text-[#4B5A73]/75 dark:placeholder:text-slate-400 focus:outline-none focus:border-[#0369A1] dark:focus:border-[#38BDF8]"
-          />
-        </form>
-
-        {/* CAD Mode Toggles & Zoom Controls */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden md:flex items-center gap-1">
-            {statusChips.map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={chip.onClick}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-colors border ${
-                  chip.active
-                    ? 'bg-[#081326] text-[#D4F128] border-[#081326] dark:bg-[#38BDF8]/18 dark:text-[#38BDF8] dark:border-[#38BDF8]/45'
-                    : 'bg-[#FAF7F0] text-[#4B5A73] border-[#E6DEC8] hover:text-[#0A192F] dark:bg-[#081326] dark:text-slate-400 dark:border-[#1E3A5F] dark:hover:text-slate-200'
-                }`}
-              >
-                {chip.id}
-              </button>
-            ))}
-          </div>
-
-          <div className="h-3.5 w-px bg-[#D5CBB2] dark:bg-[#1E3A5F] hidden md:block" />
-
-          <div className="flex items-center gap-1 text-[#0A192F] dark:text-slate-200">
-            <button
-              type="button"
-              onClick={() => zoomAtCenter(0.85)}
-              className="rounded p-1 hover:bg-[#EFE6D5] hover:text-[#0369A1] dark:hover:bg-[#0D2240] dark:hover:text-[#38BDF8]"
-              aria-label="Zoom out"
-            >
-              <ZoomOut className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={resetZoom100}
-              className="rounded px-1.5 py-0.5 hover:bg-[#EFE6D5] dark:hover:bg-[#0D2240] font-bold text-[#0A192F] dark:text-[var(--suncell-lime)]"
-              title={t.studio.cadResetZoom}
-            >
-              {Math.round(zoom * 100)}%
-            </button>
-            <button
-              type="button"
-              onClick={() => zoomAtCenter(1.18)}
-              className="rounded p-1 hover:bg-[#EFE6D5] hover:text-[#0369A1] dark:hover:bg-[#0D2240] dark:hover:text-[#38BDF8]"
-              aria-label="Zoom in"
-            >
-              <ZoomIn className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={fitFloorPlanToScreen}
-              className="rounded px-2 py-0.5 bg-[#081326] text-[#D4F128] border border-[#081326] hover:bg-[#FF224C] hover:border-[#FF224C] hover:text-white dark:bg-[#38BDF8]/15 dark:text-[#38BDF8] dark:border-[#38BDF8]/35 dark:hover:bg-[#38BDF8] dark:hover:text-[#081326] text-[10px] font-sans font-bold flex items-center gap-1 transition-colors"
-              title={t.studio.cadFitScreen}
-            >
-              <Maximize2 className="h-3 w-3" />
-              <span className="hidden sm:inline">{t.studio.cadFitScreen}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. SMART ROOM & ELEMENT CONTEXT MENU OVERLAY */}
+      {/* 4. SMART ROOM & ELEMENT CONTEXT MENU OVERLAY */}
       <AnimatePresence>
         {contextTarget && (
           <CadContextMenu
@@ -3793,8 +3266,11 @@ export default function CadFloorPlanCanvas({
             lang={lang}
             t={t}
             rooms={rooms}
+            masterPower={masterPower}
             allowOverlap={allowRoomOverlap}
             onToggleAllowOverlap={() => setAllowRoomOverlap((prev) => !prev)}
+            onFitPlan={fitFloorPlanToScreen}
+            onToggleMasterPower={onToggleMasterPower}
             onSelectPresetRoom={handleSelectPresetRoom}
             onEditRoom={(roomId) => {
               onSelectRoom(roomId);
@@ -3809,19 +3285,16 @@ export default function CadFloorPlanCanvas({
               onSelectRoom(roomId);
               onAddApplianceAt(roomId, item, slot.xRel, slot.yRel);
               setInspectorMinimized(false);
-              setCommandLog(`_INSERT ${item.nameEn} (${item.runWatts}W)`);
             }}
             onDuplicateRoom={handleDuplicateRoom}
             onChangeRoomType={(roomId, roomType: RoomType) => {
               onCommitRoomPatch(roomId, { roomType });
-              setCommandLog(`_ROOM_TYPE -> ${roomType}`);
             }}
             onRenameRoom={(roomId, nextName) => {
               onCommitRoomPatch(
                 roomId,
                 lang === 'ar' ? { nameAr: nextName } : { nameEn: nextName }
               );
-              setCommandLog(`_RENAME_ROOM -> ${nextName}`);
             }}
             onDeleteRoom={(roomId) => {
               onDeleteRoom(roomId);
@@ -3829,7 +3302,6 @@ export default function CadFloorPlanCanvas({
                 onSelectRoom(null);
                 onSelectAppliance(null, null);
               }
-              setCommandLog('_ERASE Deleted room');
             }}
             onEditAppliance={(roomId, instanceId) => {
               onSelectRoom(roomId);
@@ -3840,15 +3312,12 @@ export default function CadFloorPlanCanvas({
             }}
             onDuplicateAppliance={(roomId, instanceId) => {
               onDuplicateAppliance(roomId, instanceId);
-              setCommandLog('_COPY_APPLIANCE');
             }}
             onReplaceAppliance={(roomId, instanceId, item) => {
               onReplaceAppliance(roomId, instanceId, item);
-              setCommandLog(`_REPLACE_APPLIANCE -> ${item.nameEn} (${item.runWatts}W)`);
             }}
             onRemoveAppliance={(roomId, instanceId) => {
               onRemoveAppliance(roomId, instanceId);
-              setCommandLog('_ERASE Removed appliance');
             }}
             onClose={() => setContextTarget(null)}
           />

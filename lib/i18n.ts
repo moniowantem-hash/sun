@@ -183,6 +183,10 @@ export interface Translations {
     ctxPresetLoadSuffix: string;
     ctxPresetDevicesLabel: string;
     ctxLastRoomHint: string;
+    ctxWorkspaceControlsTitle: string;
+    ctxFitPlan: string;
+    ctxTurnProjectOff: string;
+    ctxTurnProjectOn: string;
   };
   optimizer: {
     title: string;
@@ -848,6 +852,10 @@ export const DICTIONARY: Record<Language, Translations> = {
       ctxPresetLoadSuffix: 'W load',
       ctxPresetDevicesLabel: 'devices',
       ctxLastRoomHint: 'Keep at least 1 room in floor plan',
+      ctxWorkspaceControlsTitle: 'Canvas & Project',
+      ctxFitPlan: 'Fit Plan',
+      ctxTurnProjectOff: 'Turn Project Off',
+      ctxTurnProjectOn: 'Turn Project On',
     },
     optimizer: {
       title: 'MCKP Budget Optimizer & ROI Calculator',
@@ -1527,6 +1535,10 @@ export const DICTIONARY: Record<Language, Translations> = {
       ctxPresetLoadSuffix: 'واط',
       ctxPresetDevicesLabel: 'أجهزة',
       ctxLastRoomHint: 'يجب الإبقاء على غرفة واحدة على الأقل',
+      ctxWorkspaceControlsTitle: 'المخطط والمشروع',
+      ctxFitPlan: 'ملاءمة المخطط',
+      ctxTurnProjectOff: 'إيقاف تشغيل المشروع',
+      ctxTurnProjectOn: 'تشغيل المشروع',
     },
     optimizer: {
       title: 'محسّن الميزانية (MCKP) وحاسبة العائد ROI',
